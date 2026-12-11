@@ -49,9 +49,8 @@ TERM_ENTRADA="org.gnome.Ptyxis.desktop:new-window"
 
 # Extensiones de los repositorios oficiales de Fedora: "paquete uuid"
 EXTENSIONES=(
-    "gnome-shell-extension-dash-to-dock dash-to-dock@micxgx.gmail.com"        # dock con las apps
     "gnome-shell-extension-appindicator appindicatorsupport@rgcjonas.gmail.com" # iconos de bandeja (Discord, Steam...)
-    "gnome-shell-extension-caffeine caffeine@patapon.info"                    # evita que se apague la pantalla
+    "gnome-shell-extension-blur-my-shell blur-my-shell@aunetx"                 # desenfoque en panel y Actividades
 )
 
 # --logo / --logo_blue: logo ThinkPad en el fondo (extensión Background Logo de Fedora).
@@ -154,7 +153,7 @@ comprobar() {
         gsettings range $clave >/dev/null 2>&1 && continue
         esquema=${clave% *}
         if [[ $esquema == org.gnome.shell.extensions.dash-to-dock ]] && ! instalado gnome-shell-extension-dash-to-dock; then
-            echo "  · $clave: se comprobará cuando Dash to Dock esté instalado"
+            echo "  · $clave: Dash to Dock sin instalar, no hace falta"
             continue
         fi
         echo "  ✗ No existe: $clave"; problemas=$((problemas+1))
@@ -328,8 +327,8 @@ for e in "${EXTENSIONES[@]}"; do
     activar_extension "${e%% *}" "${e#* }"
 done
 
-# Dash to Dock usa Super+Q para mostrar el dock: se le quita para que Super+Q cierre ventanas
-# (Super+1..9 para abrir apps del dock siguen funcionando)
+# Dash to Dock ya no se instala, pero si sigue instalado (de antes o a mano) usa Super+Q para
+# mostrar el dock: se le quita para que Super+Q cierre ventanas (Super+1..9 siguen funcionando)
 if instalado gnome-shell-extension-dash-to-dock; then
     poner org.gnome.shell.extensions.dash-to-dock shortcut "[]"
     echo "Dash to Dock ya no usa Super+Q."

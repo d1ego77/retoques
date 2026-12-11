@@ -52,7 +52,8 @@ los cambios conviene hacerlos en el script.
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
-Dash to Dock ya no usa Super+Q para mostrar el dock (`shortcut` vacío); Super+1..9 siguen abriendo las apps del dock.
+Dash to Dock ya no se instala (11-dic-2026), pero si está instalado el script le sigue quitando
+Super+Q (`shortcut` vacío); Super+1..9 siguen abriendo las apps del dock.
 
 Super+T es un atajo personalizado (`custom-keybindings/retoques-terminal/`): sale en
 Configuración → Teclado → Atajos personalizados. `--reset` quita solo ese, no otros que haya.
@@ -66,15 +67,14 @@ Comprobar qué se ejecutará: `xdg-terminal-exec --print-cmd`.
 Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionando.
 
 ### Extensiones (solo de los repositorios oficiales de Fedora)
-- Dash to Dock — `gnome-shell-extension-dash-to-dock` — `dash-to-dock@micxgx.gmail.com`
 - AppIndicator — `gnome-shell-extension-appindicator` — `appindicatorsupport@rgcjonas.gmail.com`
-- Caffeine — `gnome-shell-extension-caffeine` — `caffeine@patapon.info`
+- Blur my Shell — `gnome-shell-extension-blur-my-shell` — `blur-my-shell@aunetx` (con su configuración de fábrica)
 - Instala también la app Extensiones (`gnome-extensions-app`) si falta.
 - Pide contraseña de sudo solo si falta algún paquete.
 - Las extensiones recién instaladas pueden necesitar cerrar sesión y volver a entrar (Wayland).
 - `--reset` las desactiva, pero NO las desinstala.
 - Si una extensión se desactivó a mano en la app Extensiones (está en `disabled-extensions`),
-  el script lo respeta y solo lo avisa (así está Caffeine ahora). Para reactivarla: app Extensiones.
+  el script lo respeta y solo lo avisa. Para reactivarla: app Extensiones.
 
 ### Logo del fondo (`--logo`, `--logo_blue`, `--logo_fedora`; aparte: no se aplican con la ejecución normal)
 
@@ -108,7 +108,7 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
 - **Super+Escape no se usa**: GNOME lo usa para recuperar los atajos cuando una app los bloquea (VM, escritorio remoto).
 - **Bloquear pantalla en Ctrl+Alt+L** y no en Super+Shift+L, porque Super+Shift+L cambia de escritorio.
 - **No instalar Forge ni Pop Shell** (mosaico automático): usan Super+H/J/K/L y chocarían.
-- **Blur my Shell**: se valoró y se decidió no añadirlo. Si algún día: `sudo dnf install gnome-shell-extension-blur-my-shell`.
+- **Blur my Shell**: al principio se decidió no añadirlo; se añadió el 11-dic-2026.
 - **Terminal transparente quitada** (10-dic-2026): el script ponía Ptyxis con opacidad 0.97
   en el perfil por defecto; se quitó. Ya no la pone, ni la resetea, ni la comprueba.
   Si quedó transparente: Ptyxis → Preferencias → Perfil → Transparencia.
@@ -117,7 +117,10 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
   se siguen copiando a `/usr/share/fedora-logos` pero no se usan.
 - **Logo claro/oscuro otra vez** (10-dic-2026): se deshizo lo anterior; el tema claro vuelve a
   usar `*lightbackground.svg` y el oscuro `*darkbackground.svg`.
-- **Caffeine** se dejó aunque hay alternativas nativas: Configuración → Energía, o
+- **Dash to Dock y Caffeine quitados** (11-dic-2026): el script ya no los instala ni los activa.
+  No se desinstalan: si siguen instalados, se quitan con
+  `sudo dnf remove gnome-shell-extension-dash-to-dock gnome-shell-extension-caffeine`.
+  Alternativas nativas a Caffeine: Configuración → Energía, o
   `gnome-session-inhibit --inhibit idle:suspend sleep infinity`.
 
 ## Cómo añadir algo más
