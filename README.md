@@ -70,4 +70,4 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o e
 | `fedora-thinkpad-original/` | Logos ThinkPad originales (para `--logo`) |
 | `fedora-thinkpad-logos/` | Logos ThinkPad azules (para `--logo_blue`) |
 
-Los logos llevan la marca ThinkPad, que pertenece a Lenovo; por eso el repositorio es privado.
+Los logos llevan la marca ThinkPad, que pertenece a Lenovo.
