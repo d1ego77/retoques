@@ -2,6 +2,7 @@
 # Uso:
 #   ./retoques.sh              aplica los retoques
 #   ./retoques.sh --reset      deja todo como viene GNOME de fábrica
+#   ./retoques.sh --reset full igual, y además desinstala las extensiones que instala el script
 #   ./retoques.sh --comprobar  no cambia nada: revisa que claves y paquetes sigan existiendo
 #                              (útil al instalar una versión nueva de GNOME/Fedora)
 #   ./retoques.sh --logo         logo ThinkPad original (fedora-thinkpad-original/) en el fondo de escritorio
@@ -212,7 +213,13 @@ comprobar() {
 }
 
 case "$1" in
-    --reset)
+    --reset|--reset-full|--reset_full)
+        full=0
+        case "$1 $2" in
+            "--reset full"|"--reset --full"|--reset-full*|--reset_full*) full=1 ;;
+            "--reset ") ;;
+            *) echo "Opción desconocida: $2 (¿querías --reset full?)"; exit 1 ;;
+        esac
         for clave in "${CLAVES[@]}"; do
             gsettings reset $clave 2>/dev/null
         done
@@ -228,7 +235,29 @@ case "$1" in
         # Borrar xdg-terminals.list solo si lo creó este script (contenido sin tocar)
         [[ -f $TERM_LISTA && "$(cat "$TERM_LISTA")" == "$TERM_ENTRADA" ]] && rm "$TERM_LISTA"
         echo "Listo: teclado, atajos y extensiones activas restaurados a los valores de fábrica."
-        echo "(Las extensiones siguen instaladas, solo se desactivan.)"
+        if (( ! full )); then
+            echo "(Las extensiones siguen instaladas, solo se desactivan. Para quitarlas: --reset full)"
+            exit 0
+        fi
+        # --reset full: desinstalar las extensiones de la lista EXTENSIONES,
+        # la app Extensiones y xdg-terminal-exec (no vienen de serie en Fedora Workstation: los instala
+        # este script). Se queda Background Logo (de serie).
+        # El comando gnome-extensions es de gnome-shell: no se toca.
+        quitar=()
+        for p in gnome-extensions-app xdg-terminal-exec; do
+            instalado "$p" && quitar+=("$p")
+        done
+        for e in "${EXTENSIONES[@]}"; do
+            instalado "${e%% *}" && quitar+=("${e%% *}")
+        done
+        if (( ${#quitar[@]} )); then
+            echo "Desinstalando: ${quitar[*]}"
+            sudo dnf remove -y "${quitar[@]}" || fallo "No se pudieron desinstalar: ${quitar[*]}"
+        fi
+        if (( ${#FALLOS[@]} )); then
+            echo; echo "Terminado con ${#FALLOS[@]} problema(s):"; printf '  - %s\n' "${FALLOS[@]}"; exit 1
+        fi
+        echo "Extensiones, app Extensiones y xdg-terminal-exec desinstalados. Cierra sesión y vuelve a entrar para que desaparezcan del todo."
         exit 0
         ;;
     --comprobar)
@@ -255,7 +284,7 @@ case "$1" in
         ;;
     *)
         echo "Opción desconocida: $1"
-        echo "Uso: $0 [--reset | --comprobar | --logo | --logo_blue | --logo_fedora]"
+        echo "Uso: $0 [--reset [full] | --comprobar | --logo | --logo_blue | --logo_fedora]"
         exit 1
         ;;
 esac

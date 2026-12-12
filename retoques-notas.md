@@ -5,6 +5,7 @@ Script para dejar GNOME (Fedora) a mi gusto. Probado en GNOME Shell 51.1, Fedora
 ```bash
 ./retoques.sh            # aplica todo
 ./retoques.sh --reset    # deja teclado, atajos, logo y extensiones activas como de fábrica
+./retoques.sh --reset full  # igual, y además desinstala las extensiones (también --reset-full)
 ./retoques.sh --comprobar  # no cambia nada: revisa claves, paquetes y extensiones
 ./retoques.sh --logo         # logo ThinkPad original en el fondo de escritorio
 ./retoques.sh --logo_blue    # logo ThinkPad azul
@@ -72,7 +73,11 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
 - Instala también la app Extensiones (`gnome-extensions-app`) si falta.
 - Pide contraseña de sudo solo si falta algún paquete.
 - Las extensiones recién instaladas pueden necesitar cerrar sesión y volver a entrar (Wayland).
-- `--reset` las desactiva, pero NO las desinstala.
+- `--reset` las desactiva, pero NO las desinstala. `--reset full` (o `--reset-full`) además las
+  desinstala: con `sudo dnf remove`.
+  También quita la app Extensiones (`gnome-extensions-app`) y `xdg-terminal-exec`: no vienen de
+  serie, los instala el script. No quita Background Logo (viene de serie en Fedora Workstation) ni
+  los SVG del logo. El comando `gnome-extensions` es parte de `gnome-shell` y no se puede quitar. Hay que cerrar sesión para que desaparezcan.
 - Si una extensión se desactivó a mano en la app Extensiones (está en `disabled-extensions`),
   el script lo respeta y solo lo avisa. Para reactivarla: app Extensiones.
 
@@ -117,6 +122,9 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
   se siguen copiando a `/usr/share/fedora-logos` pero no se usan.
 - **Logo claro/oscuro otra vez** (10-dic-2026): se deshizo lo anterior; el tema claro vuelve a
   usar `*lightbackground.svg` y el oscuro `*darkbackground.svg`.
+- **Hot Edge probado y descartado** (12-dic-2026): `hotedge@jonathan.jdoda.ca`, de
+  extensions.gnome.org (no está en Fedora). El borde inferior no siempre abría Actividades:
+  no merecía la excepción a "solo repos de Fedora". Quitado del script y desinstalado.
 - **Dash to Dock y Caffeine quitados** (11-dic-2026): el script ya no los instala ni los activa.
   No se desinstalan: si siguen instalados, se quitan con
   `sudo dnf remove gnome-shell-extension-dash-to-dock gnome-shell-extension-caffeine`.
