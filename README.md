@@ -51,7 +51,6 @@ con los problemas.
 
 **Extensiones** (paquetes de Fedora, se instalan con `dnf` si faltan)
 - AppIndicator
-- Blur my Shell
 
 **Logo del fondo**: las opciones `--logo*` copian los SVG de `fedora-thinkpad-original/` o
 `fedora-thinkpad-logos/` a `/usr/share/fedora-logos/` y los muestran con la extensión

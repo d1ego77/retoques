@@ -71,7 +71,6 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
 
 ### Extensiones (solo de los repositorios oficiales de Fedora)
 - AppIndicator — `gnome-shell-extension-appindicator` — `appindicatorsupport@rgcjonas.gmail.com`
-- Blur my Shell — `gnome-shell-extension-blur-my-shell` — `blur-my-shell@aunetx` (con su configuración de fábrica)
 - Instala también la app Extensiones (`gnome-extensions-app`) si falta.
 - Pide contraseña de sudo solo si falta algún paquete.
 - Las extensiones recién instaladas pueden necesitar cerrar sesión y volver a entrar (Wayland).
@@ -172,7 +171,9 @@ Script aparte (no lo llama `retoques.sh`).
 - **Super+Escape no se usa**: GNOME lo usa para recuperar los atajos cuando una app los bloquea (VM, escritorio remoto).
 - **Bloquear pantalla en Ctrl+Alt+L** y no en Super+Shift+L, porque Super+Shift+L cambia de escritorio.
 - **No instalar Forge ni Pop Shell** (mosaico automático): usan Super+H/J/K/L y chocarían.
-- **Blur my Shell**: al principio se decidió no añadirlo; se añadió el 11-dic-2026.
+- **Blur my Shell**: al principio se decidió no añadirlo; se añadió el 11-dic-2026 y se quitó el 12-dic-2026.
+  El script ya no la instala, ni la activa, ni la desactiva con `--reset`. Si quedó instalada:
+  `gnome-extensions disable blur-my-shell@aunetx` y `sudo dnf remove gnome-shell-extension-blur-my-shell`.
 - **Terminal transparente quitada** (10-dic-2026): el script ponía Ptyxis con opacidad 0.97
   en el perfil por defecto; se quitó. Ya no la pone, ni la resetea, ni la comprueba.
   Si quedó transparente: Ptyxis → Preferencias → Perfil → Transparencia.

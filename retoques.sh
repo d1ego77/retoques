@@ -53,7 +53,6 @@ TERM_ENTRADA="org.gnome.Ptyxis.desktop:new-window"
 # Extensiones de los repositorios oficiales de Fedora: "paquete uuid"
 EXTENSIONES=(
     "gnome-shell-extension-appindicator appindicatorsupport@rgcjonas.gmail.com" # iconos de bandeja (Discord, Steam...)
-    "gnome-shell-extension-blur-my-shell blur-my-shell@aunetx"                 # desenfoque en panel y Actividades
 )
 
 # --logo / --logo_blue / --logo_white: logo ThinkPad en el fondo (extensión Background Logo de Fedora).
