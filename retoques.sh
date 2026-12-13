@@ -7,6 +7,7 @@
 #                              (útil al instalar una versión nueva de GNOME/Fedora)
 #   ./retoques.sh --logo         logo ThinkPad original (fedora-thinkpad-original/) en el fondo de escritorio
 #   ./retoques.sh --logo_blue    logo ThinkPad azul (fedora-thinkpad-logos/) en el fondo de escritorio
+#   ./retoques.sh --logo_white   logo ThinkPad blanco (fedora-thinkpad-original/) con tema claro y oscuro
 #   ./retoques.sh --logo_fedora  vuelve a poner el logo de Fedora de fábrica
 # Sin sudo: el script lo pide solo para instalar o copiar.
 
@@ -21,6 +22,7 @@ CLAVES=(
     "org.gnome.desktop.input-sources xkb-options"
     "org.gnome.shell.keybindings toggle-message-tray"
     "org.gnome.desktop.wm.keybindings minimize"
+    "org.gnome.desktop.wm.keybindings show-desktop"
     "org.gnome.settings-daemon.plugins.media-keys screensaver"
     "org.gnome.mutter.keybindings toggle-tiled-left"
     "org.gnome.mutter.keybindings toggle-tiled-right"
@@ -54,11 +56,12 @@ EXTENSIONES=(
     "gnome-shell-extension-blur-my-shell blur-my-shell@aunetx"                 # desenfoque en panel y Actividades
 )
 
-# --logo / --logo_blue: logo ThinkPad en el fondo (extensión Background Logo de Fedora).
+# --logo / --logo_blue / --logo_white: logo ThinkPad en el fondo (extensión Background Logo de Fedora).
 # Los SVG se copian junto a los originales de Fedora con otro prefijo (no se pisan los originales):
 #   --logo       fedora-thinkpad-original/ -> thinkpad_*.svg       (letras negras/blancas)
 #   --logo_blue  fedora-thinkpad-logos/    -> thinkpad_blue_*.svg  (letras azules/blancas)
 # Tema claro: *lightbackground.svg (letras oscuras); tema oscuro: *darkbackground.svg (letras blancas).
+#   --logo_white como --logo, pero con *darkbackground.svg (letras blancas) también en el tema claro
 LOGO_DIR="$(dirname "$(readlink -f "$0")")"
 LOGO_DESTINO=/usr/share/fedora-logos
 LOGO_EXT="gnome-shell-extension-background-logo background-logo@fedorahosted.org"
@@ -68,6 +71,7 @@ LOGO_CLAVES=(logo-file logo-file-dark logo-always-visible)
 # Todos los paquetes que hacen falta
 PAQUETES=(gnome-extensions-app xdg-terminal-exec)   # xdg-terminal-exec: para Super+T
 for e in "${EXTENSIONES[@]}"; do PAQUETES+=("${e%% *}"); done
+
 
 instalado() { rpm -q "$1" >/dev/null 2>&1; }
 
@@ -104,10 +108,10 @@ activar_extension() {
     fi
 }
 
-# poner_logo CARPETA PREFIJO NOMBRE: copiar los SVG de CARPETA junto a los de Fedora como PREFIJO*.svg
-# y ponerlos en el fondo de todos los escritorios
+# poner_logo CARPETA PREFIJO NOMBRE [blanco]: copiar los SVG de CARPETA junto a los de Fedora como PREFIJO*.svg
+# y ponerlos en el fondo de todos los escritorios. Con "blanco", el blanco también con tema claro
 poner_logo() {
-    local origen=$1 prefijo=$2 nombre=$3 paquete=${LOGO_EXT%% *} uuid=${LOGO_EXT#* } f destino
+    local origen=$1 prefijo=$2 nombre=$3 blanco=${4:-} paquete=${LOGO_EXT%% *} uuid=${LOGO_EXT#* } f destino
     if [[ ! -f $origen/fedora_lightbackground.svg || ! -f $origen/fedora_darkbackground.svg ]]; then
         echo "No encuentro los logos en $origen"; exit 1
     fi
@@ -129,14 +133,22 @@ poner_logo() {
     fi
     echo "Logos en $LOGO_DESTINO/${prefijo}*.svg"
     if gsettings list-schemas | grep -qx $LOGO_ESQUEMA; then
-        poner $LOGO_ESQUEMA logo-file "$LOGO_DESTINO/${prefijo}lightbackground.svg"   # tema claro: letras oscuras
+        if [[ $blanco == blanco ]]; then
+            poner $LOGO_ESQUEMA logo-file "$LOGO_DESTINO/${prefijo}darkbackground.svg"   # tema claro: letras blancas
+        else
+            poner $LOGO_ESQUEMA logo-file "$LOGO_DESTINO/${prefijo}lightbackground.svg"  # tema claro: letras oscuras
+        fi
         poner $LOGO_ESQUEMA logo-file-dark "$LOGO_DESTINO/${prefijo}darkbackground.svg"
         poner $LOGO_ESQUEMA logo-always-visible true   # en el escritorio, no solo en Actividades
     else
         fallo "No existe el esquema $LOGO_ESQUEMA (¿falta $paquete?)"
     fi
     activar_extension "$paquete" "$uuid"
-    echo "Logo $nombre puesto en el fondo de todos los escritorios (versión clara con tema claro, oscura con tema oscuro)."
+    if [[ $blanco == blanco ]]; then
+        echo "Logo $nombre puesto en el fondo de todos los escritorios (el blanco con los dos temas)."
+    else
+        echo "Logo $nombre puesto en el fondo de todos los escritorios (versión clara con tema claro, oscura con tema oscuro)."
+    fi
 }
 
 # --logo_fedora (y --reset): volver al logo de Fedora de fábrica (los SVG copiados se quedan)
@@ -164,9 +176,9 @@ comprobar() {
         problemas=$((problemas+1))
     fi
 
-    echo "Logo (--logo, --logo_blue):"
+    echo "Logo (--logo, --logo_blue, --logo_white):"
     if ! gsettings list-schemas | grep -qx $LOGO_ESQUEMA; then
-        echo "  · Background Logo sin instalar: --logo/--logo_blue la instalarán"
+        echo "  · Background Logo sin instalar: --logo/--logo_blue/--logo_white la instalarán"
     else
         for clave in "${LOGO_CLAVES[@]}"; do
             gsettings range $LOGO_ESQUEMA $clave >/dev/null 2>&1 \
@@ -269,9 +281,11 @@ case "$1" in
         echo "Logo de Fedora de fábrica otra vez en el fondo."
         exit 0
         ;;
-    --logo|--logo_blue|--logo-blue)
+    --logo|--logo_blue|--logo-blue|--logo_white|--logo-white)
         if [[ $1 == --logo ]]; then
             poner_logo "$LOGO_DIR/fedora-thinkpad-original" thinkpad_ "ThinkPad original"
+        elif [[ $1 == --logo_white || $1 == --logo-white ]]; then
+            poner_logo "$LOGO_DIR/fedora-thinkpad-original" thinkpad_ "ThinkPad blanco" blanco
         else
             poner_logo "$LOGO_DIR/fedora-thinkpad-logos" thinkpad_blue_ "ThinkPad azul"
         fi
@@ -284,7 +298,7 @@ case "$1" in
         ;;
     *)
         echo "Opción desconocida: $1"
-        echo "Uso: $0 [--reset [full] | --comprobar | --logo | --logo_blue | --logo_fedora]"
+        echo "Uso: $0 [--reset [full] | --comprobar | --logo | --logo_blue | --logo_white | --logo_fedora]"
         exit 1
         ;;
 esac
@@ -303,6 +317,7 @@ echo "Bloq Mayús ahora funciona como Ctrl."
 # Primero se mueven los atajos que ocupaban Super+H y Super+L
 poner org.gnome.shell.keybindings toggle-message-tray "['<Super>v']"         # libera Super+M (Super+V sigue abriendo las notificaciones)
 poner org.gnome.desktop.wm.keybindings minimize "['<Super>m']"               # minimizar: Super+H -> Super+M
+poner org.gnome.desktop.wm.keybindings show-desktop "['<Super><Shift>m']"    # minimizar todas (mostrar escritorio); de fábrica sin atajo
 poner org.gnome.settings-daemon.plugins.media-keys screensaver "['<Control><Alt>l']"  # bloquear: Super+L -> Ctrl+Alt+L
 
 poner org.gnome.mutter.keybindings toggle-tiled-left "['<Super>h']"
@@ -310,7 +325,7 @@ poner org.gnome.mutter.keybindings toggle-tiled-right "['<Super>l']"
 poner org.gnome.desktop.wm.keybindings maximize "['<Super>k']"
 poner org.gnome.desktop.wm.keybindings unmaximize "['<Super>j', '<Alt>F5']"
 echo "Ventanas: Super+H/L mitades, Super+K maximizar, Super+J restaurar."
-echo "Minimizar: Super+M. Bloquear pantalla: Ctrl+Alt+L."
+echo "Minimizar: Super+M; todas: Super+Shift+M. Bloquear pantalla: Ctrl+Alt+L."
 
 # --- Super+Shift+H/J/K/L igual que Super+Alt+flechas (las flechas se mantienen) ---
 poner org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up', '<Super>KP_Prior', '<Super><Alt>Left', '<Control><Alt>Left', '<Super><Shift>h']"

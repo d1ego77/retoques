@@ -16,6 +16,7 @@ cd retoques
 ./retoques.sh --reset        # vuelve a dejar teclado, atajos, logo y extensiones como de fábrica
 ./retoques.sh --logo         # logo ThinkPad original en el fondo
 ./retoques.sh --logo_blue    # logo ThinkPad azul
+./retoques.sh --logo_white   # logo ThinkPad blanco, con tema claro y oscuro
 ./retoques.sh --logo_fedora  # vuelve al logo de Fedora
 ```
 
@@ -39,6 +40,7 @@ con los problemas.
 | Super+H / Super+L | Ventana a la mitad izquierda / derecha |
 | Super+K / Super+J | Maximizar / restaurar |
 | Super+M | Minimizar |
+| Super+Shift+M | Minimizar todas las ventanas |
 | Super+Q | Cerrar ventana |
 | Ctrl+Alt+L | Bloquear pantalla |
 | Super+Shift+H / L | Ir al escritorio izquierdo / derecho |
@@ -53,7 +55,33 @@ con los problemas.
 
 **Logo del fondo**: las opciones `--logo*` copian los SVG de `fedora-thinkpad-original/` o
 `fedora-thinkpad-logos/` a `/usr/share/fedora-logos/` y los muestran con la extensión
-Background Logo, con una versión para el tema claro y otra para el oscuro.
+Background Logo, con una versión para el tema claro y otra para el oscuro
+(`--logo_white` usa la blanca con los dos temas).
+
+**Fondos de versiones anteriores** (`fondos.sh`, script aparte)
+
+```bash
+./fondos.sh               # instala el fondo oficial de cada versión anterior de Fedora (~520 MB)
+./fondos.sh full          # además los extras de cada versión (~1 GB más)
+./fondos.sh --quitar      # desinstala los oficiales; los extras no se tocan
+./fondos.sh --quitar full # desinstala oficiales y extras
+./fondos.sh --lista       # muestra cuáles hay y cuáles están instalados
+```
+
+**Snapshots del sistema** (`snapshots.sh`, script aparte; solo si `/` es btrfs, como en Fedora por defecto)
+
+```bash
+./snapshots.sh              # instala snapper + Btrfs Assistant y hace un snapshot antes y después de cada dnf
+./snapshots.sh --comprobar  # no cambia nada: dice qué está listo y qué falta
+./snapshots.sh --quitar     # deja de hacer snapshots con dnf (no borra los que hay ni desinstala nada)
+```
+
+- Instala `snapper`, `btrfs-assistant` y `libdnf5-plugin-actions`, y crea la config `root` de snapper.
+- Cada `dnf install`, `update` o `remove` hace un snapshot de `/` antes y otro después
+  (acción en `/etc/dnf/libdnf5-plugins/actions.d/snapper.actions`).
+- Activa `snapper-cleanup.timer`, que borra los más viejos al pasar el límite (`NUMBER_LIMIT`).
+- Ver la lista: `sudo snapper -c root list`. Restaurar: Btrfs Assistant → Snapper → Restore.
+- `/home` no tiene snapshots.
 
 ## Más detalles
 
@@ -65,6 +93,8 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o e
 | Archivo | Qué es |
 |---|---|
 | `retoques.sh` | El script |
+| `fondos.sh` | Instala o quita los fondos oficiales (y con `full`, los extras) de versiones anteriores de Fedora |
+| `snapshots.sh` | Snapshot de `/` con snapper antes y después de cada `dnf` (y Btrfs Assistant para restaurar) |
 | `retoques-notas.md` | Notas, decisiones y cómo ampliarlo |
 | `fedora-thinkpad-original/` | Logos ThinkPad originales (para `--logo`) |
 | `fedora-thinkpad-logos/` | Logos ThinkPad azules (para `--logo_blue`) |

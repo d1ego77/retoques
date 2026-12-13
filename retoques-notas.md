@@ -9,6 +9,7 @@ Script para dejar GNOME (Fedora) a mi gusto. Probado en GNOME Shell 51.1, Fedora
 ./retoques.sh --comprobar  # no cambia nada: revisa claves, paquetes y extensiones
 ./retoques.sh --logo         # logo ThinkPad original en el fondo de escritorio
 ./retoques.sh --logo_blue    # logo ThinkPad azul
+./retoques.sh --logo_white   # logo ThinkPad blanco con tema claro y oscuro
 ./retoques.sh --logo_fedora  # vuelve al logo de Fedora
 ```
 
@@ -42,6 +43,7 @@ los cambios conviene hacerlos en el script.
 | Super+K | Maximizar | Super+↑ |
 | Super+J | Restaurar tamaño (Alt+F5 se mantiene) | Super+↓ |
 | Super+M | Minimizar | Super+H |
+| Super+Shift+M | Minimizar todas las ventanas (`show-desktop`; repetirlo las vuelve a mostrar) | — |
 | Ctrl+Alt+L | Bloquear pantalla | Super+L |
 | Super+Shift+H / L | Ir al escritorio izquierdo / derecho (igual que Super+Alt+←/→) | — |
 | Super+Shift+K / J | Igual que Super+Alt+↑/↓ (desplaza la vista de Actividades) | — |
@@ -81,15 +83,16 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
 - Si una extensión se desactivó a mano en la app Extensiones (está en `disabled-extensions`),
   el script lo respeta y solo lo avisa. Para reactivarla: app Extensiones.
 
-### Logo del fondo (`--logo`, `--logo_blue`, `--logo_fedora`; aparte: no se aplican con la ejecución normal)
+### Logo del fondo (`--logo`, `--logo_blue`, `--logo_white`, `--logo_fedora`; aparte: no se aplican con la ejecución normal)
 
 | Opción | Logo | Carpeta (junto al script) | Se copia como |
 |---|---|---|---|
 | `--logo` | ThinkPad original | `fedora-thinkpad-original/` | `thinkpad_*.svg` |
 | `--logo_blue` | ThinkPad azul | `fedora-thinkpad-logos/` | `thinkpad_blue_*.svg` |
+| `--logo_white` | ThinkPad blanco (el de `--logo` para tema oscuro) con los dos temas | `fedora-thinkpad-original/` | `thinkpad_*.svg` |
 | `--logo_fedora` | El de Fedora de fábrica (resetea las claves; no pide sudo) | — | — |
 
-(También valen con guion: `--logo-blue`, `--logo-fedora`.)
+(También valen con guion: `--logo-blue`, `--logo-white`, `--logo-fedora`.)
 
 - Las carpetas tienen los SVG con los mismos nombres que los de Fedora (`fedora_*.svg`).
 - Se copian a `/usr/share/fedora-logos/` (donde están los originales del paquete `fedora-logos`)
@@ -103,11 +106,67 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
   `logo-file-dark` (tema oscuro) → `*darkbackground.svg` (letras blancas)
   (`org.gnome.shell.extensions.background-logo`), más `logo-always-visible true`
   (se ve en el fondo de todos los escritorios, no solo en Actividades).
+- `--logo_white` (12-dic-2026): igual que `--logo`, pero `logo-file` (tema claro) también apunta a
+  `thinkpad_darkbackground.svg` (letras blancas), así que se ve blanco tenga el sistema tema claro u oscuro.
+  Es una opción aparte: `--logo` y `--logo_blue` siguen con claro/oscuro.
 - Posición, tamaño y opacidad no se cambian (`logo-position`, `logo-size`, `logo-opacity`).
 - `--reset` también vuelve al logo de Fedora. Los SVG copiados se quedan en `/usr/share/fedora-logos`.
 - No cambia el logo de la pantalla de inicio de sesión (GDM: `org.gnome.login-screen logo`).
 - Historia: la primera versión de `--logo` (10-dic-2026) ponía el azul como `thinkpad_*.svg`;
   al ejecutar el `--logo` nuevo esos archivos se sobrescriben con el original.
+
+## fondos.sh: fondos oficiales de versiones anteriores (12-dic-2026)
+
+Script aparte (no lo llama `retoques.sh`).
+
+```bash
+./fondos.sh               # instala los fondos oficiales de todas las versiones anteriores de Fedora
+./fondos.sh full          # oficiales + extras (también --full)
+./fondos.sh --quitar      # desinstala solo los oficiales; los extras se quedan
+./fondos.sh --quitar full # desinstala oficiales y extras (también --quitar-full)
+./fondos.sh --lista       # no cambia nada: muestra oficiales y extras, y cuáles están instalados
+```
+
+- **Oficial** = el fondo por defecto de cada versión, en su paquete GNOME: `fNN-backgrounds-gnome`
+  (F21 a la versión actual − 1) y los de antes de F21 con nombre en clave: goddard (F13),
+  laughlin (F14), lovelock (F15), verne (F16), beefy-miracle (F17), spherical-cow (F18),
+  schroedinger-cat (F19). heisenbug (F20) ya no está en los repositorios.
+- **Extras** = los del concurso de cada versión (`*-backgrounds-extras-gnome`): F21–F40 y
+  laughlin, verne, spherical-cow, schroedinger-cat (desde F41 Fedora ya no publica extras).
+  Solo se instalan o quitan con `full` (añadido el 12-dic-2026); sin `full` no se tocan. Son independientes:
+  quitar `fNN-backgrounds-gnome` no arrastra `fNN-backgrounds-extras-gnome`.
+- No toca la versión actual (`f45-backgrounds-gnome`, la lista se calcula con `rpm -E %fedora`),
+  ni `gnome-backgrounds`, ni `desktop-backgrounds-gnome`, ni `fedora-jam-backgrounds-gnome`.
+- La lista de `fNN` sale de los repositorios: al pasar a Fedora 46, f45 entra solo.
+- Instalar los oficiales: ~520 MB (31 paquetes); los extras, ~1 GB más (24 paquetes) (dic-2026). `dnf remove` quita también los `-base`/`-single`
+  que entraron como dependencia.
+- `--quitar` quita **todos** los oficiales anteriores instalados, también los que se instalaron a
+  mano antes del script (f40 y spherical-cow se instalaron así el 11 y 12-dic-2026).
+- Si el fondo en uso (`picture-uri` / `picture-uri-dark`) es de un paquete que se va a quitar
+  (o de su `-base`/`-single`), primero vuelve al fondo de fábrica.
+- Los fondos se eligen en Configuración → Apariencia → Fondo.
+
+## snapshots.sh: snapshot antes y después de cada dnf (12-dic-2026)
+
+```bash
+./snapshots.sh              # configura todo (pide sudo solo si falta algo)
+./snapshots.sh --comprobar  # no cambia nada
+./snapshots.sh --quitar     # quita la acción de dnf y apaga snapper-cleanup.timer
+```
+
+- Solo si `/` es btrfs (`findmnt -no FSTYPE /`); si no, avisa y sale.
+- Instala `snapper`, `btrfs-assistant` y `libdnf5-plugin-actions`.
+- Crea la config `root` (`snapper -c root create-config /`) si no existe.
+- Escribe `/etc/dnf/libdnf5-plugins/actions.d/snapper.actions` (texto en `ACCION_TEXTO`):
+  en `pre_transaction` crea un snapshot `pre` y guarda su número en `tmp.snapper_pre_number`;
+  en `post_transaction` crea el `post` enlazado. Descripción = PID de dnf (sale en `/var/log/dnf5.log`).
+  Pasa con cualquier transacción: install, update/upgrade y también remove.
+- Activa `snapper-cleanup.timer` (cada hora borra los que pasan de `NUMBER_LIMIT`, cleanup `number`).
+- Se puede ejecutar varias veces: solo cambia lo que falta. Al instalar Fedora de cero, ejecutarlo
+  antes que `retoques.sh` para que lo que instale retoques ya quede con snapshot.
+- Restaurar: Btrfs Assistant → Snapper → Restore (y reiniciar), o
+  `sudo snapper -c root undochange PRE..POST`. Si no arranca: kernel anterior en GRUB o USB live
+  (`/boot` es ext4 aparte y no entra en los snapshots).
 
 ## Decisiones tomadas
 - **Super+Escape no se usa**: GNOME lo usa para recuperar los atajos cuando una app los bloquea (VM, escritorio remoto).
@@ -130,6 +189,12 @@ Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionand
   `sudo dnf remove gnome-shell-extension-dash-to-dock gnome-shell-extension-caffeine`.
   Alternativas nativas a Caffeine: Configuración → Energía, o
   `gnome-session-inhibit --inhibit idle:suspend sleep infinity`.
+
+- **Snapshots en script aparte** (12-dic-2026): `snapshots.sh` y no dentro de `retoques.sh`
+  (no es parte de GNOME). Solo de `/`, no de `/home`. No activa `snapper-timeline.timer`
+  (snapshots cada hora) ni `grub-btrfs` (con `/boot` en ext4 aparte no es fiable).
+  `--quitar` no borra snapshots ni desinstala paquetes: solo quita la acción de dnf y apaga
+  la limpieza.
 
 ## Cómo añadir algo más
 1. Ver si una tecla ya está ocupada:
