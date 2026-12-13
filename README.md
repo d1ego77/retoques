@@ -67,6 +67,21 @@ Background Logo, con una versión para el tema claro y otra para el oscuro
 ./fondos.sh --lista       # muestra cuáles hay y cuáles están instalados
 ```
 
+**Fondos de KDE Plasma en GNOME** (`fondos-kde.sh`, script aparte)
+
+```bash
+./fondos-kde.sh               # instala los fondos de Plasma 6 (~295 MB) y los muestra en GNOME
+./fondos-kde.sh full          # además los clásicos de KDE 4 (~82 MB más)
+./fondos-kde.sh --quitar      # desinstala los de Plasma; los clásicos no se tocan
+./fondos-kde.sh --quitar full # desinstala los de Plasma y los clásicos
+./fondos-kde.sh --lista       # muestra qué hay instalado y cuántos fondos ve GNOME
+```
+
+Enlaza cada fondo en `/usr/share/backgrounds/kde/` (junto a los de GNOME, con versión oscura si
+la tiene) y los registra en `/usr/share/gnome-background-properties/`, así salen en
+Configuración → Apariencia → Fondo con "(KDE)" en el nombre. Tras actualizar los paquetes
+conviene volver a ejecutarlo.
+
 **Snapshots del sistema** (`snapshots.sh`, script aparte; solo si `/` es btrfs, como en Fedora por defecto)
 
 ```bash
@@ -93,6 +108,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o e
 |---|---|
 | `retoques.sh` | El script |
 | `fondos.sh` | Instala o quita los fondos oficiales (y con `full`, los extras) de versiones anteriores de Fedora |
+| `fondos-kde.sh` | Instala los fondos de KDE Plasma (y con `full`, los de KDE 4) y los hace visibles en GNOME |
 | `snapshots.sh` | Snapshot de `/` con snapper antes y después de cada `dnf` (y Btrfs Assistant para restaurar) |
 | `retoques-notas.md` | Notas, decisiones y cómo ampliarlo |
 | `fedora-thinkpad-original/` | Logos ThinkPad originales (para `--logo`) |

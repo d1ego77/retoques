@@ -145,6 +145,29 @@ Script aparte (no lo llama `retoques.sh`).
   (o de su `-base`/`-single`), primero vuelve al fondo de fábrica.
 - Los fondos se eligen en Configuración → Apariencia → Fondo.
 
+## fondos-kde.sh: fondos de KDE Plasma en GNOME (12-dic-2026)
+
+```bash
+./fondos-kde.sh               # plasma-workspace-wallpapers (~295 MB, Plasma 6)
+./fondos-kde.sh full          # además kde-wallpapers (~82 MB, clásicos de KDE 4)
+./fondos-kde.sh --quitar [full]
+./fondos-kde.sh --lista
+```
+
+- Los dos paquetes solo dependen de `kde-filesystem`: no instalan nada de Plasma.
+- Dejan cada fondo en `/usr/share/wallpapers/NOMBRE/contents/images/` (varias resoluciones;
+  `images_dark/` si tiene versión oscura), donde GNOME no mira.
+- El script enlaza (no copia) la imagen apaisada más grande de cada uno en
+  `/usr/share/backgrounds/kde/NOMBRE.png` (y `NOMBRE-dark.png`) y genera
+  `/usr/share/gnome-background-properties/kde-plasma.xml` / `kde-clasicos.xml`.
+  Nombre = `KPlugin.Name` de `metadata.json` (Plasma) o `Name=` de `metadata.desktop` (KDE 4), con " (KDE)".
+- Todo se regenera según lo instalado y solo toca el disco si algo cambió. Si un update de
+  `plasma-workspace-wallpapers` cambia nombres de archivo, los enlaces quedan rotos hasta
+  volver a ejecutarlo; `--lista` lo avisa.
+- `--quitar`: si el fondo en uso es de KDE, vuelve al de fábrica antes de desinstalar.
+- No usa `fNN-backgrounds-kde`: son los mismos fondos de Fedora que ya instala `fondos.sh`
+  (solo cambia la carpeta para KDE).
+
 ## snapshots.sh: snapshot antes y después de cada dnf (12-dic-2026)
 
 ```bash
