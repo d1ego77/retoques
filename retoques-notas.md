@@ -55,8 +55,8 @@ los cambios conviene hacerlos en el script.
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
-Dash to Dock ya no se instala (11-dic-2026), pero si está instalado el script le sigue quitando
-Super+Q (`shortcut` vacío); Super+1..9 siguen abriendo las apps del dock.
+El script instala Dash to Dock y le quita Super+Q (`shortcut` vacío); Super+1..9 siguen abriendo
+las apps del dock.
 
 Super+T es un atajo personalizado (`custom-keybindings/retoques-terminal/`): sale en
 Configuración → Teclado → Atajos personalizados. `--reset` quita solo ese, no otros que haya.
@@ -213,6 +213,10 @@ Script aparte (no lo llama `retoques.sh`).
   `sudo dnf remove gnome-shell-extension-dash-to-dock gnome-shell-extension-caffeine`.
   Alternativas nativas a Caffeine: Configuración → Energía, o
   `gnome-session-inhibit --inhibit idle:suspend sleep infinity`.
+
+- **Dash to Dock de vuelta** (15-dic-2026): se instala otra vez y se configura parecido al de Ubuntu
+  (lista `DOCK_AJUSTES` de `retoques.sh`). Diferencias a propósito: se oculta en vez de estar fijo
+  y no usa Super+Q. Caffeine sigue fuera del script.
 
 - **Snapshots en script aparte** (12-dic-2026): `snapshots.sh` y no dentro de `retoques.sh`
   (no es parte de GNOME). Solo de `/`, no de `/home`. No activa `snapper-timeline.timer`

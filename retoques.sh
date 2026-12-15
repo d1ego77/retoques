@@ -39,7 +39,6 @@ CLAVES=(
     "org.gnome.desktop.wm.keybindings switch-windows-backward"
     "org.gnome.desktop.wm.keybindings switch-applications"
     "org.gnome.desktop.wm.keybindings switch-applications-backward"
-    "org.gnome.shell.extensions.dash-to-dock shortcut"
     "org.gnome.shell enabled-extensions"
 )
 
@@ -53,6 +52,31 @@ TERM_ENTRADA="org.gnome.Ptyxis.desktop:new-window"
 # Extensiones de los repositorios oficiales de Fedora: "paquete uuid"
 EXTENSIONES=(
     "gnome-shell-extension-appindicator appindicatorsupport@rgcjonas.gmail.com" # iconos de bandeja (Discord, Steam...)
+    "gnome-shell-extension-dash-to-dock dash-to-dock@micxgx.gmail.com"          # dock en el escritorio
+)
+
+# Configuración de Dash to Dock, parecida a la de Ubuntu: "clave valor"
+DOCK_PAQUETE=gnome-shell-extension-dash-to-dock
+DOCK_ESQUEMA=org.gnome.shell.extensions.dash-to-dock
+DOCK_AJUSTES=(
+    "dock-position 'LEFT'"
+    "extend-height true"                       # de arriba abajo
+    "height-fraction 0.9"
+    "preferred-monitor -2"                     # -2: usar preferred-monitor-by-connector
+    "preferred-monitor-by-connector 'eDP-1'"   # pantalla del portátil; si no existe, la principal
+    "dash-max-icon-size 48"
+    "icon-size-fixed true"                     # si no caben, scroll en vez de encoger los iconos
+    "apply-custom-theme false"                 # sin el tema integrado: manda el de GNOME
+    "custom-theme-shrink true"                 # compacto
+    "transparency-mode 'DEFAULT'"              # la del tema
+    "background-opacity 0.8"                   # solo se usa con transparency-mode 'FIXED'
+    "running-indicator-style 'DOTS'"
+    "show-show-apps-button true"
+    "show-trash true"
+    "show-mounts-network true"
+    "shift-click-action 'launch'"              # Shift+clic: ventana nueva
+    "shift-middle-click-action 'minimize'"     # Shift+clic central: minimizar
+    "shortcut []"                              # libera Super+Q (cerrar ventana); Super+1..9 siguen
 )
 
 # --logo / --logo_blue / --logo_white: logo ThinkPad en el fondo (extensión Background Logo de Fedora).
@@ -107,6 +131,16 @@ activar_extension() {
     fi
 }
 
+# Dash to Dock: aplicar DOCK_AJUSTES (solo si está instalada)
+configurar_dock() {
+    local a
+    instalado "$DOCK_PAQUETE" || return 0   # el fallo ya lo apunta activar_extension
+    for a in "${DOCK_AJUSTES[@]}"; do
+        poner "$DOCK_ESQUEMA" "${a%% *}" "${a#* }"
+    done
+    echo "Dash to Dock configurado (a la izquierda, altura completa, sin usar Super+Q)."
+}
+
 # poner_logo CARPETA PREFIJO NOMBRE [blanco]: copiar los SVG de CARPETA junto a los de Fedora como PREFIJO*.svg
 # y ponerlos en el fondo de todos los escritorios. Con "blanco", el blanco también con tema claro
 poner_logo() {
@@ -157,22 +191,27 @@ quitar_logo() {
 }
 
 comprobar() {
-    local problemas=0 clave esquema p e uuid estado
+    local problemas=0 clave p e uuid estado
     echo "Versión: $(gnome-shell --version 2>/dev/null)"
 
     echo "Claves de configuración:"
     for clave in "${CLAVES[@]}"; do
         gsettings range $clave >/dev/null 2>&1 && continue
-        esquema=${clave% *}
-        if [[ $esquema == org.gnome.shell.extensions.dash-to-dock ]] && ! instalado gnome-shell-extension-dash-to-dock; then
-            echo "  · $clave: Dash to Dock sin instalar, no hace falta"
-            continue
-        fi
         echo "  ✗ No existe: $clave"; problemas=$((problemas+1))
     done
     if ! gsettings list-relocatable-schemas | grep -qx org.gnome.settings-daemon.plugins.media-keys.custom-keybinding; then
         echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T no funcionaría"
         problemas=$((problemas+1))
+    fi
+
+    echo "Dash to Dock:"
+    if ! instalado "$DOCK_PAQUETE"; then
+        echo "  · Sin instalar: sus claves se podrán revisar después de instalarla"
+    else
+        for clave in "${DOCK_AJUSTES[@]%% *}"; do
+            gsettings range "$DOCK_ESQUEMA" "$clave" >/dev/null 2>&1 \
+                || { echo "  ✗ No existe: $DOCK_ESQUEMA $clave"; problemas=$((problemas+1)); }
+        done
     fi
 
     echo "Logo (--logo, --logo_blue, --logo_white):"
@@ -233,6 +272,9 @@ case "$1" in
         esac
         for clave in "${CLAVES[@]}"; do
             gsettings reset $clave 2>/dev/null
+        done
+        for clave in "${DOCK_AJUSTES[@]%% *}"; do
+            gsettings reset "$DOCK_ESQUEMA" "$clave" 2>/dev/null
         done
         # Quitar solo el atajo Super+T de la lista de atajos personalizados
         lista=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)
@@ -370,12 +412,7 @@ for e in "${EXTENSIONES[@]}"; do
     activar_extension "${e%% *}" "${e#* }"
 done
 
-# Dash to Dock ya no se instala, pero si sigue instalado (de antes o a mano) usa Super+Q para
-# mostrar el dock: se le quita para que Super+Q cierre ventanas (Super+1..9 siguen funcionando)
-if instalado gnome-shell-extension-dash-to-dock; then
-    poner org.gnome.shell.extensions.dash-to-dock shortcut "[]"
-    echo "Dash to Dock ya no usa Super+Q."
-fi
+configurar_dock
 
 # --- Super+T: abrir la terminal por defecto ---
 instalado xdg-terminal-exec || fallo "Super+T no abrirá nada: falta xdg-terminal-exec"

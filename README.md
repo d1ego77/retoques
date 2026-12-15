@@ -51,6 +51,7 @@ con los problemas.
 
 **Extensiones** (paquetes de Fedora, se instalan con `dnf` si faltan)
 - AppIndicator
+- Dash to Dock, configurado parecido al dock de Ubuntu (izquierda, altura completa, puntos, papelera)
 
 **Logo del fondo**: las opciones `--logo*` copian los SVG de `fedora-thinkpad-original/` o
 `fedora-thinkpad-logos/` a `/usr/share/fedora-logos/` y los muestran con la extensión
