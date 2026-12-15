@@ -82,6 +82,14 @@ la tiene) y los registra en `/usr/share/gnome-background-properties/`, así sale
 Configuración → Apariencia → Fondo con "(KDE)" en el nombre. Tras actualizar los paquetes
 conviene volver a ejecutarlo.
 
+**Fondos de MATE en GNOME** (`fondos-mate.sh`, script aparte)
+
+```bash
+./fondos-mate.sh           # instala los fondos de MATE (~47 MB) y los muestra en GNOME
+./fondos-mate.sh --quitar  # los desinstala
+./fondos-mate.sh --lista   # muestra si están instalados y cuántos fondos ve GNOME
+```
+
 **Snapshots del sistema** (`snapshots.sh`, script aparte; solo si `/` es btrfs, como en Fedora por defecto)
 
 ```bash
@@ -109,6 +117,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o e
 | `retoques.sh` | El script |
 | `fondos.sh` | Instala o quita los fondos oficiales (y con `full`, los extras) de versiones anteriores de Fedora |
 | `fondos-kde.sh` | Instala los fondos de KDE Plasma (y con `full`, los de KDE 4) y los hace visibles en GNOME |
+| `fondos-mate.sh` | Instala los fondos de MATE y los hace visibles en GNOME |
 | `snapshots.sh` | Snapshot de `/` con snapper antes y después de cada `dnf` (y Btrfs Assistant para restaurar) |
 | `retoques-notas.md` | Notas, decisiones y cómo ampliarlo |
 | `fedora-thinkpad-original/` | Logos ThinkPad originales (para `--logo`) |
