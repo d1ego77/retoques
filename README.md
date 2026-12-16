@@ -1,8 +1,7 @@
 # retoques
 
-Script para dejar GNOME en Fedora a mi gusto: atajos de teclado estilo vim (Super+H/J/K/L),
-Bloq Mayús como Ctrl, extensiones de los repositorios oficiales de Fedora y logo ThinkPad
-en el fondo de escritorio.
+Script para dejar GNOME en Fedora a mi gusto: atajos de teclado estilo vim (Super+H/J/K/L)
+y Bloq Mayús como Ctrl. No instala extensiones.
 
 Probado en Fedora con GNOME Shell 51.1 (Wayland).
 
@@ -12,16 +11,12 @@ Probado en Fedora con GNOME Shell 51.1 (Wayland).
 git clone https://github.com/d1ego77/retoques.git
 cd retoques
 ./retoques.sh                # aplica todo
-./retoques.sh --comprobar    # no cambia nada: revisa claves, paquetes y extensiones
-./retoques.sh --reset        # vuelve a dejar teclado, atajos, logo y extensiones como de fábrica
-./retoques.sh --logo         # logo ThinkPad original en el fondo
-./retoques.sh --logo_blue    # logo ThinkPad azul
-./retoques.sh --logo_white   # logo ThinkPad blanco, con tema claro y oscuro
-./retoques.sh --logo_fedora  # vuelve al logo de Fedora
+./retoques.sh --comprobar    # no cambia nada: revisa claves y paquetes
+./retoques.sh --reset        # vuelve a dejar teclado y atajos como de fábrica
 ```
 
 **Sin `sudo`**: si se ejecuta como root, `gsettings` cambiaría la configuración de root y no
-la tuya. El script pide la contraseña solo cuando tiene que instalar paquetes o copiar logos,
+la tuya. El script pide la contraseña solo cuando tiene que instalar `xdg-terminal-exec`,
 así que hay que lanzarlo desde una terminal donde se pueda escribir la contraseña.
 
 Se puede ejecutar varias veces sin que duplique nada. Si algo falla (por ejemplo, una clave que
@@ -48,15 +43,6 @@ con los problemas.
 | Super+Tab | Cambiar entre ventanas sueltas (Alt+Tab sigue agrupando por app) |
 | Super+V | Notificaciones |
 | Super+T | Nueva ventana de terminal |
-
-**Extensiones** (paquetes de Fedora, se instalan con `dnf` si faltan)
-- AppIndicator
-- Dash to Dock, configurado parecido al dock de Ubuntu (izquierda, altura completa, puntos, papelera)
-
-**Logo del fondo**: las opciones `--logo*` copian los SVG de `fedora-thinkpad-original/` o
-`fedora-thinkpad-logos/` a `/usr/share/fedora-logos/` y los muestran con la extensión
-Background Logo, con una versión para el tema claro y otra para el oscuro
-(`--logo_white` usa la blanca con los dos temas).
 
 **Fondos de versiones anteriores** (`fondos.sh`, script aparte)
 
@@ -109,7 +95,7 @@ conviene volver a ejecutarlo.
 ## Más detalles
 
 [`retoques-notas.md`](retoques-notas.md) tiene la tabla de atajos completa (con lo que hacía
-cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o extensiones nuevas.
+cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nuevos.
 
 ## Archivos
 
@@ -121,7 +107,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos o e
 | `fondos-mate.sh` | Instala los fondos de MATE y los hace visibles en GNOME |
 | `snapshots.sh` | Snapshot de `/` con snapper antes y después de cada `dnf` (y Btrfs Assistant para restaurar) |
 | `retoques-notas.md` | Notas, decisiones y cómo ampliarlo |
-| `fedora-thinkpad-original/` | Logos ThinkPad originales (para `--logo`) |
-| `fedora-thinkpad-logos/` | Logos ThinkPad azules (para `--logo_blue`) |
+| `fedora-thinkpad-original/` | Logos ThinkPad originales (`retoques.sh` ya no los usa) |
+| `fedora-thinkpad-logos/` | Logos ThinkPad azules (`retoques.sh` ya no los usa) |
 
 Los logos llevan la marca ThinkPad, que pertenece a Lenovo.

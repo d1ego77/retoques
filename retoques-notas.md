@@ -4,23 +4,19 @@ Script para dejar GNOME (Fedora) a mi gusto. Probado en GNOME Shell 51.1, Fedora
 
 ```bash
 ./retoques.sh            # aplica todo
-./retoques.sh --reset    # deja teclado, atajos, logo y extensiones activas como de fábrica
-./retoques.sh --reset full  # igual, y además desinstala las extensiones (también --reset-full)
-./retoques.sh --comprobar  # no cambia nada: revisa claves, paquetes y extensiones
-./retoques.sh --logo         # logo ThinkPad original en el fondo de escritorio
-./retoques.sh --logo_blue    # logo ThinkPad azul
-./retoques.sh --logo_white   # logo ThinkPad blanco con tema claro y oscuro
-./retoques.sh --logo_fedora  # vuelve al logo de Fedora
+./retoques.sh --reset    # deja teclado y atajos como de fábrica
+./retoques.sh --reset full  # igual, y además desinstala xdg-terminal-exec (también --reset-full)
+./retoques.sh --comprobar  # no cambia nada: revisa claves y paquetes
 ```
 
 **Nunca con `sudo`** (`sudo ./retoques.sh ...`): gsettings guardaría los cambios en la
 configuración de root y no en la mía (pasó el 10-dic-2026 con `--logo`: copiaba los SVG pero
 el fondo no cambiaba). Desde entonces el script se niega a ejecutarse como root. Él mismo pide
-sudo solo para instalar paquetes o copiar los logos.
+sudo solo para instalar `xdg-terminal-exec`.
 
 **Al instalar una versión nueva de GNOME/Fedora:** primero `./retoques.sh --comprobar`.
-Dice si alguna clave ya no existe, si algún paquete no está en los repositorios, si alguna
-extensión instalada no es compatible (OUT OF DATE / ERROR) o si Ptyxis perdió `new-window`.
+Dice si alguna clave ya no existe, si algún paquete no está en los repositorios
+o si Ptyxis perdió `new-window`.
 
 Al aplicar, el script no se detiene por un error: si falla un `gsettings set` (clave renombrada)
 o un paquete, sigue con lo demás y al final muestra un resumen "Terminado con N problema(s)"
@@ -55,8 +51,8 @@ los cambios conviene hacerlos en el script.
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
-El script instala Dash to Dock y le quita Super+Q (`shortcut` vacío); Super+1..9 siguen abriendo
-las apps del dock.
+El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
+cerrar ventana (se arregla vaciando su clave `shortcut`).
 
 Super+T es un atajo personalizado (`custom-keybindings/retoques-terminal/`): sale en
 Configuración → Teclado → Atajos personalizados. `--reset` quita solo ese, no otros que haya.
@@ -68,51 +64,6 @@ ventana que ya está abierta. `--reset` lo borra si sigue con ese contenido exac
 Comprobar qué se ejecutará: `xdg-terminal-exec --print-cmd`.
 
 Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionando.
-
-### Extensiones (solo de los repositorios oficiales de Fedora)
-- AppIndicator — `gnome-shell-extension-appindicator` — `appindicatorsupport@rgcjonas.gmail.com`
-- Instala también la app Extensiones (`gnome-extensions-app`) si falta.
-- Pide contraseña de sudo solo si falta algún paquete.
-- Las extensiones recién instaladas pueden necesitar cerrar sesión y volver a entrar (Wayland).
-- `--reset` las desactiva, pero NO las desinstala. `--reset full` (o `--reset-full`) además las
-  desinstala: con `sudo dnf remove`.
-  También quita la app Extensiones (`gnome-extensions-app`) y `xdg-terminal-exec`: no vienen de
-  serie, los instala el script. No quita Background Logo (viene de serie en Fedora Workstation) ni
-  los SVG del logo. El comando `gnome-extensions` es parte de `gnome-shell` y no se puede quitar. Hay que cerrar sesión para que desaparezcan.
-- Si una extensión se desactivó a mano en la app Extensiones (está en `disabled-extensions`),
-  el script lo respeta y solo lo avisa. Para reactivarla: app Extensiones.
-
-### Logo del fondo (`--logo`, `--logo_blue`, `--logo_white`, `--logo_fedora`; aparte: no se aplican con la ejecución normal)
-
-| Opción | Logo | Carpeta (junto al script) | Se copia como |
-|---|---|---|---|
-| `--logo` | ThinkPad original | `fedora-thinkpad-original/` | `thinkpad_*.svg` |
-| `--logo_blue` | ThinkPad azul | `fedora-thinkpad-logos/` | `thinkpad_blue_*.svg` |
-| `--logo_white` | ThinkPad blanco (el de `--logo` para tema oscuro) con los dos temas | `fedora-thinkpad-original/` | `thinkpad_*.svg` |
-| `--logo_fedora` | El de Fedora de fábrica (resetea las claves; no pide sudo) | — | — |
-
-(También valen con guion: `--logo-blue`, `--logo-white`, `--logo-fedora`.)
-
-- Las carpetas tienen los SVG con los mismos nombres que los de Fedora (`fedora_*.svg`).
-- Se copian a `/usr/share/fedora-logos/` (donde están los originales del paquete `fedora-logos`)
-  con otro prefijo: los `fedora_*.svg` originales no se tocan (una actualización los pisaría).
-  Pide sudo solo si los archivos no están o han cambiado.
-  Hay que ejecutarlo desde una terminal: con `!` dentro de Claude Code, sudo no puede pedir la
-  contraseña. Si la copia falla, el script no cambia el logo (si no, el fondo se quedaría sin logo).
-- Los muestra la extensión Background Logo de Fedora (`gnome-shell-extension-background-logo`,
-  `background-logo@fedorahosted.org`), que viene de serie en Fedora Workstation; si falta, se instala.
-- Cada tema con su versión: `logo-file` (tema claro) → `*lightbackground.svg` (letras oscuras),
-  `logo-file-dark` (tema oscuro) → `*darkbackground.svg` (letras blancas)
-  (`org.gnome.shell.extensions.background-logo`), más `logo-always-visible true`
-  (se ve en el fondo de todos los escritorios, no solo en Actividades).
-- `--logo_white` (12-dic-2026): igual que `--logo`, pero `logo-file` (tema claro) también apunta a
-  `thinkpad_darkbackground.svg` (letras blancas), así que se ve blanco tenga el sistema tema claro u oscuro.
-  Es una opción aparte: `--logo` y `--logo_blue` siguen con claro/oscuro.
-- Posición, tamaño y opacidad no se cambian (`logo-position`, `logo-size`, `logo-opacity`).
-- `--reset` también vuelve al logo de Fedora. Los SVG copiados se quedan en `/usr/share/fedora-logos`.
-- No cambia el logo de la pantalla de inicio de sesión (GDM: `org.gnome.login-screen logo`).
-- Historia: la primera versión de `--logo` (10-dic-2026) ponía el azul como `thinkpad_*.svg`;
-  al ejecutar el `--logo` nuevo esos archivos se sobrescriben con el original.
 
 ## fondos.sh: fondos oficiales de versiones anteriores (12-dic-2026)
 
@@ -218,6 +169,11 @@ Script aparte (no lo llama `retoques.sh`).
   (lista `DOCK_AJUSTES` de `retoques.sh`). Diferencias a propósito: se oculta en vez de estar fijo
   y no usa Super+Q. Caffeine sigue fuera del script.
 
+- **Solo teclado** (15-dic-2026): `retoques.sh` ya no instala, activa ni configura extensiones
+  (AppIndicator, Dash to Dock, app Extensiones) ni tiene las opciones `--logo*`. Quedan los atajos,
+  Bloq Mayús como Ctrl y `xdg-terminal-exec` (para Super+T). No se desinstaló nada del sistema.
+  `--reset` ya no toca extensiones ni logo. La versión anterior está en git (d4c3b6b).
+
 - **Snapshots en script aparte** (12-dic-2026): `snapshots.sh` y no dentro de `retoques.sh`
   (no es parte de GNOME). Solo de `/`, no de `/home`. No activa `snapper-timeline.timer`
   (snapshots cada hora) ni `grub-btrfs` (con `/boot` en ext4 aparte no es fiable).
@@ -236,7 +192,5 @@ Script aparte (no lo llama `retoques.sh`).
 3. Añadir la línea `poner ESQUEMA CLAVE VALOR` en el script (no `gsettings set`, para que
    los fallos salgan en el resumen) y la clave a la lista `CLAVES`
    (para que `--reset` la deshaga y `--comprobar` la revise).
-4. Para una extensión: añadir `"paquete uuid"` a la lista `EXTENSIONES`.
-   Otro paquete cualquiera: añadirlo a `PAQUETES`.
-   El uuid se saca con: `dnf repoquery -l PAQUETE | grep -o 'extensions/[^/]*' | sort -u`
+4. Para un paquete: añadirlo a `PAQUETES`.
 5. Comprobar la sintaxis: `bash -n retoques.sh`
