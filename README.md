@@ -112,21 +112,29 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nue
 
 Los logos llevan la marca ThinkPad, que pertenece a Lenovo.
 
-## Escritorio DMS + niri en Fedora Server (`instalar-dms.sh`, script aparte)
+## Escritorio DMS + niri en Fedora Sway Spin (`instalar-dms.sh`, script aparte)
 
-Instala desde cero, sobre una Fedora Server/Everything mínima, el escritorio
+Instala, sobre una Fedora Sway Spin recién instalada (se usa el spin porque trae
+la wifi lista; en Fedora Everything no se logró instalar), el escritorio
 [DMS](https://duxlabs.dev) con el compositor niri, la pantalla de login
 (greetd + dms-greeter) y todo lo necesario para usarlo a diario: portal para compartir pantalla,
 llavero, Nautilus, fuentes, perfiles de energía, códecs (RPM Fusion), Flatpak/Flathub, GNOME Software, mis
 aplicaciones y flatpaks. Añade el atajo Super+B para Firefox.
+
+Quita todo lo propio de Sway (sway, waybar, dunst, rofi, foot, kanshi, Thunar,
+blueman, sddm...), porque DMS hace de barra, lanzador, notificaciones, polkit,
+wifi y bluetooth. Conserva lo que sirve: NetworkManager, wifi, VPN, pavucontrol,
+impresoras, etc. Como desinstalar sddm cerraría la sesión en curso, sddm se
+quita solo en el siguiente arranque (servicio `quitar-sddm.service`, que se borra al terminar).
+
+Se ejecuta desde una consola de texto, no dentro de Sway: pulsar **Ctrl+Alt+F3**,
+iniciar sesión y lanzarlo ahí. Si detecta una sesión gráfica, se detiene y lo recuerda.
 
 ```bash
 ./instalar-dms.sh    # como usuario normal, NO con sudo; pide la contraseña una vez
 ```
 
 Guarda el log en `~/dms-setup/instalar-dms.log` y termina con `dms doctor`. Al acabar, reiniciar.
-
-En Fedora Server la USB no se monta sola: `udisksctl mount -b /dev/sdX1` antes de ejecutarlo.
 
 En una VM de GNOME Boxes instala también `spice-vdagent` (resolución automática) y pone escala 2.
 Ahí niri necesita aceleración 3D: con renderizado por software deja la pantalla en negro.

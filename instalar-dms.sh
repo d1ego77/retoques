@@ -2,9 +2,10 @@
 # =============================================================================
 #  instalar-dms.sh — Instala DMS (Dux Modular Shell) + niri + greeter en Fedora
 #
-#  Pensado para una Fedora recién instalada (p. ej. Fedora Everything /
-#  "network install" mínima: en "Software Selection" elige
-#  "Fedora Custom Operating System", que es la antigua "Minimal Install").
+#  Pensado para una Fedora Sway Spin recién instalada (trae NetworkManager,
+#  wifi y firmware listos, cosa que en Fedora Everything no se logró). El
+#  script instala lo nuestro y quita todo lo que es propio de Sway (sway,
+#  waybar, dunst, rofi, foot, sddm...), dejando solo DMS + niri + greetd.
 #  Reproduce lo que se hizo en la VM de pruebas
 #  (fedora-unkno-2 en GNOME Boxes) y las configuraciones que se vayan
 #  añadiendo después.
@@ -32,6 +33,10 @@
 #   2026-12-18  GitHub CLI (gh) junto a git.
 #   2026-12-18  GNOME Software (tienda de apps, con Flathub).
 #   2026-12-18  upower: DMS no detectaba la batería (decía enchufado).
+#   2026-12-18  Base: Fedora Sway Spin (no Everything). Se quitan los paquetes
+#               de Sway; sddm se quita en el siguiente arranque.
+#   2026-12-18  Se niega a correr dentro de la sesión gráfica: pide usar
+#               una TTY (Ctrl+Alt+F3).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -55,6 +60,16 @@ if [[ $EUID -eq 0 ]]; then
 fi
 if ! grep -qi fedora /etc/os-release; then
   error "Este script es para Fedora."
+  exit 1
+fi
+# El script quita Sway y sddm: si corre dentro de la sesión gráfica, se cae
+# a mitad. Hay que ejecutarlo desde una consola de texto (TTY).
+if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${SWAYSOCK:-}" ]] && [[ "${FORZAR_GRAFICO:-0}" != 1 ]]; then
+  error "Estás en una sesión gráfica (${XDG_CURRENT_DESKTOP:-Sway})."
+  error "Este script quita Sway y sddm, así que la sesión se cerraría a mitad."
+  echo  "  1. Pulsa Ctrl+Alt+F3 para ir a una consola de texto (TTY3)."
+  echo  "  2. Inicia sesión con tu usuario y ejecuta de nuevo:  ./instalar-dms.sh"
+  echo  "  (Si sabes lo que haces: FORZAR_GRAFICO=1 ./instalar-dms.sh)"
   exit 1
 fi
 . /etc/os-release
@@ -146,8 +161,10 @@ sudo dnf install -y \
   "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
   "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing
-# En la network install el grupo no viene instalado: hay que usar "install", no "update"
-sudo dnf group install -y multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin || aviso "No se pudo instalar el grupo multimedia"
+# El Sway Spin ya trae el grupo: se actualiza (con RPM Fusion); si no estuviera, se instala
+sudo dnf group upgrade -y multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin \
+  || sudo dnf group install -y multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin \
+  || aviso "No se pudo instalar el grupo multimedia"
 # Aceleración de video por hardware en GPUs Intel (no aplica en VM)
 if lspci | grep -Eqi 'VGA.*Intel|Display.*Intel'; then
   sudo dnf install -y intel-media-driver || aviso "No se pudo instalar intel-media-driver"
@@ -188,6 +205,67 @@ DMS_PRIVESC=sudo dms-greeter install -y --compositor niri   # evita la pregunta 
 dms-greeter sync || aviso "dms-greeter sync falló (se puede repetir tras el primer login)"
 sudo systemctl enable greetd.service
 sudo systemctl set-default graphical.target
+
+# ---------------------------------------------------------------------------
+# 4b. Quitar lo propio de Sway (viene del Sway Spin)
+#     Se conservan los paquetes del spin que también sirven con DMS/niri:
+#     NetworkManager + wifi + VPN, nm-connection-editor, pavucontrol, gvfs,
+#     mpv, playerctl, grim/slurp, impresoras, Xwayland, xdg-desktop-portal-gtk.
+#     DMS ya hace de barra, lanzador, notificaciones, agente polkit, wifi,
+#     bluetooth y luz nocturna, así que esos programas de Sway sobran.
+# ---------------------------------------------------------------------------
+paso "Quitando los paquetes de Sway"
+SWAY_PAQUETES=(
+  sway sway-config-fedora sway-systemd swaybg swayidle swaylock grimshot
+  waybar          # barra           → DMS
+  dunst           # notificaciones  → DMS (si se queda, compite por D-Bus)
+  rofi rofi-themes # lanzador       → DMS
+  foot            # terminal        → ghostty
+  kanshi wlr-randr wev wlsunset   # pantallas / luz nocturna → niri + DMS
+  xdg-desktop-portal-wlr          # portal de wlroots → portal GNOME en niri
+  lxqt-policykit  # agente polkit   → DMS
+  blueman network-manager-applet  # bluetooth / wifi → DMS
+  Thunar thunar-archive-plugin xarchiver   # → Nautilus + File Roller
+  imv             # visor de imágenes → Loupe
+  tuned-switcher  # perfiles de energía → DMS
+)
+quitar=()
+for p in "${SWAY_PAQUETES[@]}"; do rpm -q "$p" &>/dev/null && quitar+=("$p"); done
+if ((${#quitar[@]})); then
+  sudo dnf remove -y "${quitar[@]}" || aviso "No se pudieron quitar algunos paquetes de Sway"
+else
+  echo "No quedan paquetes de Sway."
+fi
+
+# sddm: ya quedó desactivado arriba. Desinstalarlo detiene el servicio
+# (disable --now) y, si estamos dentro de la sesión de Sway, la cerraría a
+# mitad del script. Si está corriendo, se deja un servicio que lo quita en
+# el siguiente arranque (antes de greetd) y luego se borra a sí mismo.
+if rpm -q sddm &>/dev/null; then
+  if systemctl is-active --quiet sddm.service; then
+    echo "sddm está en uso: se quitará en el próximo arranque"
+    sudo tee /etc/systemd/system/quitar-sddm.service >/dev/null <<'UNIT'
+[Unit]
+Description=Quitar sddm (reemplazado por greetd + dms-greeter)
+ConditionPathExists=/usr/bin/sddm
+After=local-fs.target
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dnf remove -y --disable-repo=* sddm sddm-wayland-sway
+ExecStartPost=/usr/bin/systemctl disable quitar-sddm.service
+ExecStartPost=/usr/bin/rm -f /etc/systemd/system/quitar-sddm.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+    sudo systemctl daemon-reload
+    sudo systemctl enable quitar-sddm.service || aviso "No se pudo programar la eliminación de sddm"
+  else
+    sudo dnf remove -y sddm sddm-wayland-sway || aviso "No se pudo quitar sddm"
+  fi
+fi
 
 # ---------------------------------------------------------------------------
 # 5. Comprobación de GPU / aceleración 3D
@@ -281,4 +359,5 @@ dms doctor || true
 paso "Listo"
 echo "Para GitHub (git push sin contraseña):  gh auth login"
 echo "Reinicia para entrar al greeter:  sudo reboot"
+echo "(en el primer arranque se quita sddm solo; tarda unos segundos más)"
 echo "Log completo en: $LOG"
