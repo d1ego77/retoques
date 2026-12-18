@@ -20,6 +20,7 @@
 #               visores, Flatpak/Flathub, RPM Fusion + códecs.
 #   2026-12-17  Atajo Mod+B → Firefox.
 #   2026-12-17  Apps y flatpaks del equipo actual (sin Rust, Zed ni Claude Code).
+#   2026-12-17  Sin helix ni retroarch.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -103,12 +104,11 @@ paso "Instalando aplicaciones de tu equipo actual"
 # son parte de GNOME Shell (extensiones, fondos, gnome-control-center...).
 # Borra las líneas que no quieras.
 MIS_APPS=(
-  helix                         # editor en terminal
   gnome-boxes                   # máquinas virtuales
   libreoffice-writer libreoffice-calc libreoffice-impress
   gnome-calculator gnome-text-editor gnome-disk-utility baobab
   podman toolbox                # contenedores
-  gamemode retroarch            # juegos
+  gamemode                      # juegos
   mediawriter                   # crear USB booteables
   samba-client nvme-cli
 )
