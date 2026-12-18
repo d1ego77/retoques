@@ -27,6 +27,7 @@
 #   2026-12-18  Bloq Mayús → Control (ctrl:nocaps vía localectl).
 #   2026-12-18  Idioma inglés (en_US) con formatos regionales de Costa Rica.
 #   2026-12-18  dms-greeter: DMS_PRIVESC=sudo (no preguntar sudo/run0).
+#   2026-12-18  GitHub CLI (gh) junto a git.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -71,7 +72,7 @@ sudo dnf copr enable -y duxlabs/dux-repo
 # 2. Paquetes (mismo orden que en la VM)
 # ---------------------------------------------------------------------------
 paso "Instalando dependencias de escritorio"
-sudo dnf install -y git xdg-desktop-portal-gtk accountsservice xwayland-satellite
+sudo dnf install -y git gh xdg-desktop-portal-gtk accountsservice xwayland-satellite
 
 paso "Instalando niri (sin dependencias débiles)"
 sudo dnf install -y --setopt=install_weak_deps=False niri
@@ -272,5 +273,6 @@ paso "Diagnóstico de DMS"
 dms doctor || true
 
 paso "Listo"
+echo "Para GitHub (git push sin contraseña):  gh auth login"
 echo "Reinicia para entrar al greeter:  sudo reboot"
 echo "Log completo en: $LOG"
