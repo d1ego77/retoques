@@ -21,6 +21,7 @@
 #   2026-12-17  Atajo Mod+B → Firefox.
 #   2026-12-17  Apps y flatpaks del equipo actual (sin Rust, Zed ni Claude Code).
 #   2026-12-17  Sin helix ni retroarch.
+#   2026-12-17  Sin LocalSend.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -130,7 +131,6 @@ MIS_FLATPAKS=(
   net.nokyan.Resources
   org.gnome.World.Secrets
   org.gnome.dspy
-  org.localsend.localsend_app
 )
 sudo flatpak install -y --noninteractive flathub "${MIS_FLATPAKS[@]}" || aviso "Algún flatpak no se pudo instalar"
 
