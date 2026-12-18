@@ -111,3 +111,22 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nue
 | `fedora-thinkpad-logos/` | Logos ThinkPad azules (`retoques.sh` ya no los usa) |
 
 Los logos llevan la marca ThinkPad, que pertenece a Lenovo.
+
+## Escritorio DMS + niri en Fedora Server (`instalar-dms.sh`, script aparte)
+
+Instala desde cero, sobre una Fedora Server/Everything mínima, el escritorio
+[DMS](https://duxlabs.dev) con el compositor niri, la pantalla de login
+(greetd + dms-greeter) y todo lo necesario para usarlo a diario: portal para compartir pantalla,
+llavero, Nautilus, fuentes, perfiles de energía, códecs (RPM Fusion), Flatpak/Flathub, mis
+aplicaciones y flatpaks, Rust, Zed y Claude Code. Añade el atajo Super+B para Firefox.
+
+```bash
+./instalar-dms.sh    # como usuario normal, NO con sudo; pide la contraseña una vez
+```
+
+Guarda el log en `~/dms-setup/instalar-dms.log` y termina con `dms doctor`. Al acabar, reiniciar.
+
+En Fedora Server la USB no se monta sola: `udisksctl mount -b /dev/sdX1` antes de ejecutarlo.
+
+En una VM de GNOME Boxes instala también `spice-vdagent` (resolución automática) y pone escala 2.
+Ahí niri necesita aceleración 3D: con renderizado por software deja la pantalla en negro.
