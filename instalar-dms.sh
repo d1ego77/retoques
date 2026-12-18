@@ -3,7 +3,9 @@
 #  instalar-dms.sh — Instala DMS (Dux Modular Shell) + niri + greeter en Fedora
 #
 #  Pensado para una Fedora recién instalada (p. ej. Fedora Everything /
-#  "network install" mínima). Reproduce lo que se hizo en la VM de pruebas
+#  "network install" mínima: en "Software Selection" elige
+#  "Fedora Custom Operating System", que es la antigua "Minimal Install").
+#  Reproduce lo que se hizo en la VM de pruebas
 #  (fedora-unkno-2 en GNOME Boxes) y las configuraciones que se vayan
 #  añadiendo después.
 #
@@ -28,6 +30,8 @@
 #   2026-12-18  Idioma inglés (en_US) con formatos regionales de Costa Rica.
 #   2026-12-18  dms-greeter: DMS_PRIVESC=sudo (no preguntar sudo/run0).
 #   2026-12-18  GitHub CLI (gh) junto a git.
+#   2026-12-18  GNOME Software (tienda de apps, con Flathub).
+#   2026-12-18  upower: DMS no detectaba la batería (decía enchufado).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -95,14 +99,16 @@ PAQUETES_BASE=(
   google-noto-sans-fonts google-noto-emoji-fonts fira-code-fonts
   # Perfiles de energía (ahorro/rendimiento) desde DMS
   tuned-ppd
+  # Estado de batería/cargador para DMS (sin él dice que siempre está enchufado)
+  upower
   # Portapapeles en terminal (Wayland) y brillo de pantalla
   wl-clipboard brightnessctl
   # Tema GTK3 que sigue los colores de DMS
   adw-gtk3-theme
   # Visor de imágenes, PDF, video y comprimidos
   loupe evince mpv file-roller
-  # Flatpak
-  flatpak
+  # Flatpak + tienda de apps (GNOME Software incluye el plugin de Flatpak)
+  flatpak gnome-software
 )
 sudo dnf install -y "${PAQUETES_BASE[@]}"
 

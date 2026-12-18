@@ -117,7 +117,7 @@ Los logos llevan la marca ThinkPad, que pertenece a Lenovo.
 Instala desde cero, sobre una Fedora Server/Everything mínima, el escritorio
 [DMS](https://duxlabs.dev) con el compositor niri, la pantalla de login
 (greetd + dms-greeter) y todo lo necesario para usarlo a diario: portal para compartir pantalla,
-llavero, Nautilus, fuentes, perfiles de energía, códecs (RPM Fusion), Flatpak/Flathub, mis
+llavero, Nautilus, fuentes, perfiles de energía, códecs (RPM Fusion), Flatpak/Flathub, GNOME Software, mis
 aplicaciones y flatpaks. Añade el atajo Super+B para Firefox.
 
 ```bash
