@@ -22,6 +22,7 @@
 #   2026-12-17  Apps y flatpaks del equipo actual (sin Rust, Zed ni Claude Code).
 #   2026-12-17  Sin helix ni retroarch.
 #   2026-12-17  Sin LocalSend.
+#   2026-12-17  Sin Spotify, D-Spy, Bazaar ni Flatseal.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -124,13 +125,9 @@ paso "Flathub"
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 # Flatpaks que usas hoy (sin los que solo sirven en GNOME: Extensions, Dynamic Wallpaper)
 MIS_FLATPAKS=(
-  com.github.tchx84.Flatseal
-  com.spotify.Client
   io.github.justinrdonnelly.bouncer
-  io.github.kolunmi.Bazaar
   net.nokyan.Resources
   org.gnome.World.Secrets
-  org.gnome.dspy
 )
 sudo flatpak install -y --noninteractive flathub "${MIS_FLATPAKS[@]}" || aviso "Algún flatpak no se pudo instalar"
 
