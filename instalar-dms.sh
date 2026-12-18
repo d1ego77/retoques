@@ -19,7 +19,7 @@
 #               fuentes, tuned-ppd, wl-clipboard, brightnessctl, adw-gtk3,
 #               visores, Flatpak/Flathub, RPM Fusion + códecs.
 #   2026-12-17  Atajo Mod+B → Firefox.
-#   2026-12-17  Apps, flatpaks y herramientas de desarrollo del equipo actual.
+#   2026-12-17  Apps y flatpaks del equipo actual (sin Rust, Zed ni Claude Code).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -133,14 +133,6 @@ MIS_FLATPAKS=(
   org.localsend.localsend_app
 )
 sudo flatpak install -y --noninteractive flathub "${MIS_FLATPAKS[@]}" || aviso "Algún flatpak no se pudo instalar"
-
-paso "Herramientas de desarrollo (Rust, Zed, Claude Code)"
-if ! command -v rustup &>/dev/null; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path \
-    || aviso "No se pudo instalar rustup"
-fi
-command -v zed    &>/dev/null || curl -fsSL https://zed.dev/install.sh | sh || aviso "No se pudo instalar Zed"
-command -v claude &>/dev/null || curl -fsSL https://claude.ai/install.sh | bash || aviso "No se pudo instalar Claude Code"
 
 paso "RPM Fusion + códecs multimedia"
 sudo dnf install -y \
