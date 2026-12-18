@@ -124,8 +124,10 @@ aplicaciones y flatpaks. Añade el atajo Super+B para Firefox.
 Quita todo lo propio de Sway (sway, waybar, dunst, rofi, foot, kanshi, Thunar,
 blueman, sddm...), porque DMS hace de barra, lanzador, notificaciones, polkit,
 wifi y bluetooth. Conserva lo que sirve: NetworkManager, wifi, VPN, pavucontrol,
-impresoras, etc. Como desinstalar sddm cerraría la sesión en curso, sddm se
-quita solo en el siguiente arranque (servicio `quitar-sddm.service`, que se borra al terminar).
+impresoras, etc. (los marca como instalados por el usuario para que dnf no los
+borre como dependencias). sddm se quita junto con Sway. Antes de quitar nada comprueba
+que niri, dms, dux-greeter y greetd estén listos; si falta algo, no borra nada.
+Se puede ejecutar varias veces sin problema.
 
 Se ejecuta desde una consola de texto, no dentro de Sway: pulsar **Ctrl+Alt+F3**,
 iniciar sesión y lanzarlo ahí. Si detecta una sesión gráfica, se detiene y lo recuerda.

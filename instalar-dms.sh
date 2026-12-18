@@ -37,6 +37,11 @@
 #               de Sway; sddm se quita en el siguiente arranque.
 #   2026-12-18  Se niega a correr dentro de la sesión gráfica: pide usar
 #               una TTY (Ctrl+Alt+F3).
+#   2026-12-18  Sin FORZAR_GRAFICO. sddm se quita con Sway (ya no hace falta
+#               quitar-sddm.service). Antes de quitar Sway: comprueba niri,
+#               dms, dux-greeter y greetd, y marca como "user" lo que se
+#               conserva (bluez, pipewire, wifi...) para que dnf no lo borre.
+#               ffmpeg: swap solo si ffmpeg-free sigue instalado (re-ejecutable).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -64,12 +69,11 @@ if ! grep -qi fedora /etc/os-release; then
 fi
 # El script quita Sway y sddm: si corre dentro de la sesión gráfica, se cae
 # a mitad. Hay que ejecutarlo desde una consola de texto (TTY).
-if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${SWAYSOCK:-}" ]] && [[ "${FORZAR_GRAFICO:-0}" != 1 ]]; then
+if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${SWAYSOCK:-}" ]]; then
   error "Estás en una sesión gráfica (${XDG_CURRENT_DESKTOP:-Sway})."
   error "Este script quita Sway y sddm, así que la sesión se cerraría a mitad."
   echo  "  1. Pulsa Ctrl+Alt+F3 para ir a una consola de texto (TTY3)."
   echo  "  2. Inicia sesión con tu usuario y ejecuta de nuevo:  ./instalar-dms.sh"
-  echo  "  (Si sabes lo que haces: FORZAR_GRAFICO=1 ./instalar-dms.sh)"
   exit 1
 fi
 . /etc/os-release
@@ -160,7 +164,12 @@ paso "RPM Fusion + códecs multimedia"
 sudo dnf install -y \
   "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
   "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
-sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing
+# swap solo si ffmpeg-free sigue instalado (en una segunda ejecución ya no está)
+if rpm -q ffmpeg-free &>/dev/null; then
+  sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing
+else
+  sudo dnf install -y ffmpeg --allowerasing
+fi
 # El Sway Spin ya trae el grupo: se actualiza (con RPM Fusion); si no estuviera, se instala
 sudo dnf group upgrade -y multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin \
   || sudo dnf group install -y multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin \
@@ -215,6 +224,30 @@ sudo systemctl set-default graphical.target
 #     bluetooth y luz nocturna, así que esos programas de Sway sobran.
 # ---------------------------------------------------------------------------
 paso "Quitando los paquetes de Sway"
+# Solo se borra Sway si lo nuevo ya está listo: si no, se quedaría sin escritorio
+listo=1
+for p in niri dms dux-greeter greetd; do
+  rpm -q "$p" &>/dev/null || { error "Falta el paquete $p"; listo=0; }
+done
+systemctl is-enabled --quiet greetd.service || { error "greetd.service no está habilitado"; listo=0; }
+if ((listo == 0)); then
+  error "No se quita nada de Sway. Corrige lo anterior y vuelve a ejecutar el script."
+  exit 1
+fi
+
+# Al quitar Sway, dnf borra también las dependencias que quedan sin uso, y en el
+# spin muchas cosas útiles vienen como dependencia (así se perdieron
+# nm-connection-editor y playerctl). Se marcan como instaladas por el usuario.
+CONSERVAR=(
+  bluez grim slurp playerctl pavucontrol nm-connection-editor
+  NetworkManager-wifi wpa_supplicant pipewire wireplumber
+)
+marcar=()
+for p in "${CONSERVAR[@]}"; do rpm -q "$p" &>/dev/null && marcar+=("$p"); done
+if ((${#marcar[@]})); then
+  sudo dnf mark user -y "${marcar[@]}" || aviso "No se pudieron marcar los paquetes a conservar"
+fi
+
 SWAY_PAQUETES=(
   sway sway-config-fedora sway-systemd swaybg swayidle swaylock grimshot
   waybar          # barra           → DMS
@@ -228,6 +261,7 @@ SWAY_PAQUETES=(
   Thunar thunar-archive-plugin xarchiver   # → Nautilus + File Roller
   imv             # visor de imágenes → Loupe
   tuned-switcher  # perfiles de energía → DMS
+  sddm sddm-wayland-sway          # login → greetd (quitar sway ya los arrastra)
 )
 quitar=()
 for p in "${SWAY_PAQUETES[@]}"; do rpm -q "$p" &>/dev/null && quitar+=("$p"); done
@@ -237,34 +271,11 @@ else
   echo "No quedan paquetes de Sway."
 fi
 
-# sddm: ya quedó desactivado arriba. Desinstalarlo detiene el servicio
-# (disable --now) y, si estamos dentro de la sesión de Sway, la cerraría a
-# mitad del script. Si está corriendo, se deja un servicio que lo quita en
-# el siguiente arranque (antes de greetd) y luego se borra a sí mismo.
-if rpm -q sddm &>/dev/null; then
-  if systemctl is-active --quiet sddm.service; then
-    echo "sddm está en uso: se quitará en el próximo arranque"
-    sudo tee /etc/systemd/system/quitar-sddm.service >/dev/null <<'UNIT'
-[Unit]
-Description=Quitar sddm (reemplazado por greetd + dms-greeter)
-ConditionPathExists=/usr/bin/sddm
-After=local-fs.target
-Before=greetd.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/dnf remove -y --disable-repo=* sddm sddm-wayland-sway
-ExecStartPost=/usr/bin/systemctl disable quitar-sddm.service
-ExecStartPost=/usr/bin/rm -f /etc/systemd/system/quitar-sddm.service
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-    sudo systemctl daemon-reload
-    sudo systemctl enable quitar-sddm.service || aviso "No se pudo programar la eliminación de sddm"
-  else
-    sudo dnf remove -y sddm sddm-wayland-sway || aviso "No se pudo quitar sddm"
-  fi
+# Restos de versiones anteriores del script (quitaban sddm en el siguiente arranque)
+if [[ -e /etc/systemd/system/quitar-sddm.service ]]; then
+  sudo systemctl disable quitar-sddm.service 2>/dev/null || true
+  sudo rm -f /etc/systemd/system/quitar-sddm.service
+  sudo systemctl daemon-reload
 fi
 
 # ---------------------------------------------------------------------------
