@@ -24,6 +24,9 @@
 #   2026-12-17  Sin LocalSend.
 #   2026-12-17  Sin Spotify, D-Spy, Bazaar ni Flatseal.
 #   2026-12-17  Sin Bouncer.
+#   2026-12-18  Bloq Mayús → Control (ctrl:nocaps vía localectl).
+#   2026-12-18  Idioma inglés (en_US) con formatos regionales de Costa Rica.
+#   2026-12-18  dms-greeter: DMS_PRIVESC=sudo (no preguntar sudo/run0).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -174,7 +177,7 @@ for dm in gdm sddm lightdm lxdm; do
     sudo systemctl disable "$dm.service"
   fi
 done
-dms-greeter install -y --compositor niri
+DMS_PRIVESC=sudo dms-greeter install -y --compositor niri   # evita la pregunta sudo/run0
 dms-greeter sync || aviso "dms-greeter sync falló (se puede repetir tras el primer login)"
 sudo systemctl enable greetd.service
 sudo systemctl set-default graphical.target
@@ -234,6 +237,33 @@ if [[ -n "${virt:-}" && "$virt" != "none" ]]; then
 else
   echo "Máquina física: no se fuerza resolución ni escala (se ajusta desde DMS)."
 fi
+
+# 6.2 Bloq Mayús → Control (ctrl:nocaps).
+#     niri deja vacío el bloque xkb de config.kdl, así que toma el teclado de
+#     systemd-localed (localectl). Se añade la opción ahí, conservando layout,
+#     modelo, variante y opciones existentes; aplica también al greeter.
+#     --no-convert: no toca el keymap de la consola (VC Keymap).
+echo "Bloq Mayús → Control"
+lc() { localectl status | sed -n "s/^ *X11 $1: //p"; }
+kb_layout=$(lc Layout); kb_model=$(lc Model); kb_variant=$(lc Variant); kb_opts=$(lc Options)
+if [[ ",$kb_opts," != *",ctrl:nocaps,"* ]]; then
+  kb_opts="${kb_opts:+$kb_opts,}ctrl:nocaps"
+  sudo localectl --no-convert set-x11-keymap "${kb_layout:-us}" "$kb_model" "$kb_variant" "$kb_opts" \
+    || aviso "No se pudo cambiar Bloq Mayús por Control"
+fi
+
+# 6.3 Idioma inglés con formatos regionales de Costa Rica.
+#     LANG (textos de apps y menús) en inglés; fecha/hora, números, moneda,
+#     medidas, papel, etc. en es_CR. Zona horaria America/Costa_Rica.
+echo "Idioma: inglés — región: Costa Rica"
+sudo dnf install -y glibc-langpack-en glibc-langpack-es langpacks-en \
+  || aviso "No se pudieron instalar los paquetes de idioma"
+CR="es_CR.UTF-8"
+sudo localectl set-locale LANG=en_US.UTF-8 \
+  LC_TIME=$CR LC_NUMERIC=$CR LC_MONETARY=$CR LC_PAPER=$CR LC_MEASUREMENT=$CR \
+  LC_ADDRESS=$CR LC_TELEPHONE=$CR LC_NAME=$CR LC_IDENTIFICATION=$CR \
+  || aviso "No se pudo configurar el idioma"
+sudo timedatectl set-timezone America/Costa_Rica || aviso "No se pudo poner la zona horaria"
 
 # ---------------------------------------------------------------------------
 # 7. Diagnóstico final
