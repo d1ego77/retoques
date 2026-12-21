@@ -35,6 +35,7 @@ CLAVES=(
     "org.gnome.desktop.wm.keybindings switch-windows-backward"
     "org.gnome.desktop.wm.keybindings switch-applications"
     "org.gnome.desktop.wm.keybindings switch-applications-backward"
+    "org.gnome.settings-daemon.plugins.media-keys control-center"
 )
 
 # Atajo propio Super+T -> terminal por defecto (xdg-terminal-exec)
@@ -184,6 +185,10 @@ poner org.gnome.desktop.wm.keybindings switch-windows-backward "['<Shift><Super>
 poner org.gnome.desktop.wm.keybindings switch-applications "['<Alt>Tab']"
 poner org.gnome.desktop.wm.keybindings switch-applications-backward "['<Shift><Alt>Tab']"
 echo "Super+Tab: cambiar entre ventanas sueltas; Alt+Tab: entre aplicaciones (agrupadas)."
+
+# --- Super+, abre Configuración de GNOME (de fábrica sin atajo) ---
+poner org.gnome.settings-daemon.plugins.media-keys control-center "['<Super>comma']"
+echo "Super+,: abrir Configuración."
 
 # --- Paquetes (xdg-terminal-exec) ---
 # Si un paquete falla (p. ej. aún no está para la nueva versión de Fedora) se sigue con el resto.
