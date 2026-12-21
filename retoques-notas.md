@@ -49,6 +49,7 @@ los cambios conviene hacerlos en el script.
 | Super+Tab / Shift+Super+Tab | Cambiar entre ventanas sueltas del escritorio actual (sin agrupar por app) | Selector de apps agrupadas |
 | Alt+Tab / Shift+Alt+Tab | Cambiar entre aplicaciones (agrupadas, como de fábrica) | Igual |
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
+| Super+, | Abrir Configuración de GNOME (`control-center`) | — |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
 El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
