@@ -97,7 +97,8 @@ conviene volver a ejecutarlo.
 
 - Instala `snapper`, `btrfs-assistant` y `libdnf5-plugin-actions`, y crea la config `root` de snapper.
 - Cada `dnf install`, `update` o `remove` hace un snapshot de `/` antes y otro después
-  (acción en `/etc/dnf/libdnf5-plugins/actions.d/snapper.actions`).
+  (acción en `/etc/dnf/libdnf5-plugins/actions.d/snapper.actions`), con el comando como descripción
+  (p. ej. `dnf install vlc`).
 - Activa `snapper-cleanup.timer`, que borra los más viejos al pasar el límite (`NUMBER_LIMIT`).
 - Ver la lista: `sudo snapper -c root list`. Restaurar: Btrfs Assistant → Snapper → Restore.
 - `/home` no tiene snapshots.

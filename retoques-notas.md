@@ -156,7 +156,8 @@ Script aparte (no lo llama `retoques.sh`).
 - Crea la config `root` (`snapper -c root create-config /`) si no existe.
 - Escribe `/etc/dnf/libdnf5-plugins/actions.d/snapper.actions` (texto en `ACCION_TEXTO`):
   en `pre_transaction` crea un snapshot `pre` y guarda su número en `tmp.snapper_pre_number`;
-  en `post_transaction` crea el `post` enlazado. Descripción = PID de dnf (sale en `/var/log/dnf5.log`).
+  en `post_transaction` crea el `post` enlazado. Descripción = comando ejecutado, p. ej. `dnf install vlc`
+  (`ps -o args= -p ${pid}`; antes era solo el PID de dnf, que no decía nada).
   Pasa con cualquier transacción: install, update/upgrade y también remove.
 - Activa `snapper-cleanup.timer` (cada hora borra los que pasan de `NUMBER_LIMIT`, cleanup `number`).
 - Se puede ejecutar varias veces: solo cambia lo que falta. Al instalar Fedora de cero, ejecutarlo

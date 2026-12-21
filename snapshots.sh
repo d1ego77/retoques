@@ -12,7 +12,7 @@
 #   - Paquetes: snapper, btrfs-assistant, libdnf5-plugin-actions
 #   - Config "root" de snapper sobre /
 #   - /etc/dnf/libdnf5-plugins/actions.d/snapper.actions: snapshot "pre" antes y "post" después
-#     de cada transacción; la descripción es el PID de dnf (sale en /var/log/dnf5.log)
+#     de cada transacción; la descripción es el comando ejecutado (p. ej. "dnf install vlc")
 #   - snapper-cleanup.timer: cada hora borra los más viejos que pasan de NUMBER_LIMIT
 # No activa snapper-timeline.timer (snapshots cada hora). /home no tiene snapshots.
 
@@ -25,10 +25,10 @@ TIMER=snapper-cleanup.timer
 # Contenido de ACCION (formato del plugin actions de dnf5; las \ escapan espacios)
 ACCION_TEXTO=$(cat <<'EOF'
 # Toma un snapshot previo y guarda su número de ID
-pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_pre_number=$(snapper\ -c\ root\ create\ -t\ pre\ -p\ -c\ number\ -d\ '${pid}')"
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_pre_number=$(snapper\ -c\ root\ create\ -t\ pre\ -p\ -c\ number\ -d\ "$(ps\ -o\ args=\ -p\ ${pid})")"
 
 # Toma un snapshot posterior enlazado al previo
-post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ snapper\ -c\ root\ create\ -t\ post\ --pre-number\ "${tmp.snapper_pre_number}"\ -c\ number\ -d\ "${pid}"
+post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ snapper\ -c\ root\ create\ -t\ post\ --pre-number\ "${tmp.snapper_pre_number}"\ -c\ number\ -d\ "$(ps\ -o\ args=\ -p\ ${pid})"
 EOF
 )
 
