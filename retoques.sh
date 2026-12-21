@@ -37,7 +37,17 @@ CLAVES=(
     "org.gnome.desktop.wm.keybindings switch-applications-backward"
     "org.gnome.settings-daemon.plugins.media-keys control-center"
     "org.gnome.desktop.wm.keybindings toggle-maximized"
+    "org.gnome.settings-daemon.plugins.media-keys www"
+    "org.gnome.shell.keybindings focus-active-notification"
+    "org.gnome.desktop.wm.keybindings switch-input-source"
+    "org.gnome.desktop.wm.keybindings switch-input-source-backward"
 )
+# Super+1..9: escritorios 1..9 (en lugar de abrir la aplicación N del dash); Super+Shift+1..9: mover ventana
+for n in {1..9}; do
+    CLAVES+=("org.gnome.desktop.wm.keybindings switch-to-workspace-$n"
+             "org.gnome.desktop.wm.keybindings move-to-workspace-$n"
+             "org.gnome.shell.keybindings switch-to-application-$n")
+done
 
 # Atajo propio Super+T -> terminal por defecto (xdg-terminal-exec)
 TERM_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/retoques-terminal/
@@ -49,6 +59,10 @@ TERM_ENTRADA="org.gnome.Ptyxis.desktop:new-window"
 # Atajo propio Super+E -> ventana nueva de Archivos (Nautilus) en la carpeta personal
 ARCH_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/retoques-nautilus/
 ARCH_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$ARCH_RUTA
+
+# Atajo propio Super+N -> ventana nueva del Editor de texto
+EDIT_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/retoques-editor/
+EDIT_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$EDIT_RUTA
 
 # Paquetes que hacen falta
 PAQUETES=(xdg-terminal-exec)   # para Super+T
@@ -96,7 +110,7 @@ comprobar() {
         echo "  ✗ No existe: $clave"; problemas=$((problemas+1))
     done
     if ! gsettings list-relocatable-schemas | grep -qx org.gnome.settings-daemon.plugins.media-keys.custom-keybinding; then
-        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T y Super+E no funcionarían"
+        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T, Super+E y Super+N no funcionarían"
         problemas=$((problemas+1))
     fi
 
@@ -125,6 +139,12 @@ comprobar() {
         problemas=$((problemas+1))
     fi
 
+    echo "Editor de texto:"
+    if ! command -v gnome-text-editor >/dev/null; then
+        echo "  ✗ gnome-text-editor no está instalado: Super+N no abriría nada"
+        problemas=$((problemas+1))
+    fi
+
     echo
     if (( problemas )); then
         echo "Hay $problemas problema(s). Revisa esas líneas antes de ejecutar ./retoques.sh"
@@ -144,12 +164,14 @@ case "$1" in
         for clave in "${CLAVES[@]}"; do
             gsettings reset $clave 2>/dev/null
         done
-        # Quitar solo los atajos Super+T y Super+E de la lista de atajos personalizados
+        # Quitar solo los atajos Super+T, Super+E y Super+N de la lista de atajos personalizados
         quitar_atajo "$TERM_RUTA"
         quitar_atajo "$ARCH_RUTA"
+        quitar_atajo "$EDIT_RUTA"
         for k in name command binding; do
             gsettings reset "$TERM_ESQUEMA" $k
             gsettings reset "$ARCH_ESQUEMA" $k
+            gsettings reset "$EDIT_ESQUEMA" $k
         done
         # Borrar xdg-terminals.list solo si lo creó este script (contenido sin tocar)
         [[ -f $TERM_LISTA && "$(cat "$TERM_LISTA")" == "$TERM_ENTRADA" ]] && rm "$TERM_LISTA"
@@ -229,6 +251,37 @@ echo "Super+,: abrir Configuración."
 poner org.gnome.desktop.wm.keybindings toggle-maximized "['<Super>f', '<Alt>F10']"
 echo "Super+F: maximizar o restaurar la ventana (Alt+F10 sigue funcionando)."
 
+# --- Super+1..9: ir al escritorio N (si existe; si no, no hace nada) ---
+# De fábrica Super+N abre la aplicación N del dash: se quita para que no choquen.
+for n in {1..9}; do
+    poner org.gnome.shell.keybindings switch-to-application-$n "[]"
+    if (( n == 1 )); then
+        poner org.gnome.desktop.wm.keybindings switch-to-workspace-1 "['<Super>Home', '<Super>1']"  # Super+Inicio se mantiene
+    else
+        poner org.gnome.desktop.wm.keybindings switch-to-workspace-$n "['<Super>$n']"
+    fi
+done
+echo "Super+1..9: ir al escritorio 1..9 (si existe)."
+
+# --- Super+Shift+1..9: mover la ventana al escritorio N (si existe) ---
+for n in {1..9}; do
+    if (( n == 1 )); then
+        poner org.gnome.desktop.wm.keybindings move-to-workspace-1 "['<Super><Shift>Home', '<Super><Shift>1']"  # Super+Shift+Inicio se mantiene
+    else
+        poner org.gnome.desktop.wm.keybindings move-to-workspace-$n "['<Super><Shift>$n']"
+    fi
+done
+echo "Super+Shift+1..9: mover la ventana al escritorio 1..9 (si existe)."
+
+# --- Super+B abre el navegador (de fábrica sin atajo) ---
+poner org.gnome.settings-daemon.plugins.media-keys www "['<Super>b']"
+echo "Super+B: abrir el navegador."
+
+# --- Super+Espacio libre: sin atajo para cambiar la distribución del teclado ---
+poner org.gnome.desktop.wm.keybindings switch-input-source "[]"
+poner org.gnome.desktop.wm.keybindings switch-input-source-backward "[]"
+echo "Super+Espacio y Super+Shift+Espacio ya no cambian la distribución del teclado."
+
 # --- Paquetes (xdg-terminal-exec) ---
 # Si un paquete falla (p. ej. aún no está para la nueva versión de Fedora) se sigue con el resto.
 faltan=()
@@ -268,6 +321,16 @@ poner "$ARCH_ESQUEMA" command "nautilus --new-window"
 poner "$ARCH_ESQUEMA" binding "<Super>e"
 agregar_atajo "$ARCH_RUTA"
 echo "Super+E: abrir una ventana nueva de Archivos en la carpeta personal."
+
+# --- Super+N: abrir una ventana nueva del Editor de texto ---
+# Super+N de fábrica enfoca la notificación activa: se le quita el atajo.
+command -v gnome-text-editor >/dev/null || fallo "Super+N no abrirá nada: falta gnome-text-editor"
+poner org.gnome.shell.keybindings focus-active-notification "[]"
+poner "$EDIT_ESQUEMA" name "Editor de texto (nueva ventana)"
+poner "$EDIT_ESQUEMA" command "gnome-text-editor --new-window"
+poner "$EDIT_ESQUEMA" binding "<Super>n"
+agregar_atajo "$EDIT_RUTA"
+echo "Super+N: abrir una ventana nueva del Editor de texto."
 
 # --- Resumen ---
 echo

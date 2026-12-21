@@ -52,6 +52,11 @@ los cambios conviene hacerlos en el script.
 | Super+, | Abrir Configuración de GNOME (`control-center`) | — |
 | Super+F | Maximizar o restaurar la ventana (`toggle-maximized`; Alt+F10 se mantiene) | — |
 | Super+E | Abrir una ventana nueva de Archivos en la carpeta personal (`nautilus --new-window`) | — |
+| Super+1..9 | Ir al escritorio 1..9 (`switch-to-workspace-N`; si no existe, no hace nada; Super+Inicio se mantiene) | Abrir la app N del dash (`switch-to-application-N`, se vacía) |
+| Super+Shift+1..9 | Mover la ventana al escritorio 1..9 (`move-to-workspace-N`; Super+Shift+Inicio se mantiene) | — |
+| Super+B | Abrir el navegador por defecto (`media-keys www`) | — |
+| Super+N | Abrir una ventana nueva del Editor de texto (`gnome-text-editor --new-window`) | Enfocar la notificación activa (`focus-active-notification`, se vacía) |
+| Super+Espacio / Super+Shift+Espacio | Nada (`switch-input-source` y `-backward` vacíos) | Cambiar la distribución del teclado |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
 El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
@@ -70,6 +75,10 @@ Super+E también es un atajo personalizado (`custom-keybindings/retoques-nautilu
 `nautilus --new-window`, para que cada pulsación abra una ventana distinta. No se usa la acción
 de GNOME "Abrir la carpeta personal" (`media-keys home`) porque reutiliza la ventana ya abierta.
 `--reset` lo quita igual que el de Super+T.
+
+Super+N es otro atajo personalizado (`custom-keybindings/retoques-editor/`) con
+`gnome-text-editor --new-window`. Sustituye al que se había hecho a mano (`custom0`), que se borró
+para no tener dos atajos con la misma tecla.
 
 Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionando.
 

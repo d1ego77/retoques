@@ -46,6 +46,12 @@ con los problemas.
 | Super+E | Nueva ventana de Archivos (Nautilus) |
 | Super+, | Abrir Configuración |
 | Super+F | Maximizar / restaurar ventana |
+| Super+1..9 | Ir al escritorio 1..9 (si existe) |
+| Super+Shift+1..9 | Mover la ventana al escritorio 1..9 (si existe) |
+| Super+B | Abrir el navegador |
+| Super+N | Nueva ventana del Editor de texto |
+
+Super+Espacio ya no cambia la distribución del teclado.
 
 **Fondos de versiones anteriores** (`fondos.sh`, script aparte)
 
