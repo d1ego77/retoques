@@ -2,10 +2,11 @@
 # Uso:
 #   ./retoques.sh              aplica los retoques
 #   ./retoques.sh --reset      deja todo como viene GNOME de fábrica
-#   ./retoques.sh --reset full igual, y además desinstala xdg-terminal-exec (lo usa Super+T)
+#   ./retoques.sh --reset full igual, y además desinstala xdg-terminal-exec y ulauncher
+#                              (los usan Super+T y Super+Espacio)
 #   ./retoques.sh --comprobar  no cambia nada: revisa que claves y paquetes sigan existiendo
 #                              (útil al instalar una versión nueva de GNOME/Fedora)
-# Sin sudo: el script lo pide solo para instalar xdg-terminal-exec.
+# Sin sudo: el script lo pide solo para instalar (o desinstalar) paquetes.
 
 # Con sudo, gsettings cambiaría la configuración de root y no la del usuario
 if (( EUID == 0 )); then
@@ -64,8 +65,12 @@ ARCH_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$ARC
 EDIT_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/retoques-editor/
 EDIT_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$EDIT_RUTA
 
+# Atajo propio Super+Espacio -> mostrar / ocultar Ulauncher
+ULAU_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ulauncher-toggle/
+ULAU_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$ULAU_RUTA
+
 # Paquetes que hacen falta
-PAQUETES=(xdg-terminal-exec)   # para Super+T
+PAQUETES=(xdg-terminal-exec ulauncher)   # para Super+T y Super+Espacio
 
 instalado() { rpm -q "$1" >/dev/null 2>&1; }
 
@@ -110,7 +115,7 @@ comprobar() {
         echo "  ✗ No existe: $clave"; problemas=$((problemas+1))
     done
     if ! gsettings list-relocatable-schemas | grep -qx org.gnome.settings-daemon.plugins.media-keys.custom-keybinding; then
-        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T, Super+E y Super+N no funcionarían"
+        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T, Super+E, Super+N y Super+Espacio no funcionarían"
         problemas=$((problemas+1))
     fi
 
@@ -145,6 +150,12 @@ comprobar() {
         problemas=$((problemas+1))
     fi
 
+    echo "Ulauncher:"
+    if instalado ulauncher && ! command -v ulauncher-toggle >/dev/null; then
+        echo "  ✗ ulauncher ya no trae ulauncher-toggle: Super+Espacio no abriría nada"
+        problemas=$((problemas+1))
+    fi
+
     echo
     if (( problemas )); then
         echo "Hay $problemas problema(s). Revisa esas líneas antes de ejecutar ./retoques.sh"
@@ -164,21 +175,29 @@ case "$1" in
         for clave in "${CLAVES[@]}"; do
             gsettings reset $clave 2>/dev/null
         done
-        # Quitar solo los atajos Super+T, Super+E y Super+N de la lista de atajos personalizados
+        # Quitar solo los atajos Super+T, Super+E, Super+N y Super+Espacio de la lista de atajos personalizados
         quitar_atajo "$TERM_RUTA"
         quitar_atajo "$ARCH_RUTA"
         quitar_atajo "$EDIT_RUTA"
+        quitar_atajo "$ULAU_RUTA"
         for k in name command binding; do
             gsettings reset "$TERM_ESQUEMA" $k
             gsettings reset "$ARCH_ESQUEMA" $k
             gsettings reset "$EDIT_ESQUEMA" $k
+            gsettings reset "$ULAU_ESQUEMA" $k
         done
         # Borrar xdg-terminals.list solo si lo creó este script (contenido sin tocar)
         [[ -f $TERM_LISTA && "$(cat "$TERM_LISTA")" == "$TERM_ENTRADA" ]] && rm "$TERM_LISTA"
         echo "Listo: teclado y atajos restaurados a los valores de fábrica."
-        if (( full )) && instalado xdg-terminal-exec; then
-            echo "Desinstalando: xdg-terminal-exec"
-            sudo dnf remove -y xdg-terminal-exec || { echo "No se pudo desinstalar xdg-terminal-exec"; exit 1; }
+        if (( full )); then
+            sobran=()
+            for p in "${PAQUETES[@]}"; do
+                instalado "$p" && sobran+=("$p")
+            done
+            if (( ${#sobran[@]} )); then
+                echo "Desinstalando: ${sobran[*]}"
+                sudo dnf remove -y "${sobran[@]}" || { echo "No se pudo desinstalar: ${sobran[*]}"; exit 1; }
+            fi
         fi
         exit 0
         ;;
@@ -282,7 +301,7 @@ poner org.gnome.desktop.wm.keybindings switch-input-source "[]"
 poner org.gnome.desktop.wm.keybindings switch-input-source-backward "[]"
 echo "Super+Espacio y Super+Shift+Espacio ya no cambian la distribución del teclado."
 
-# --- Paquetes (xdg-terminal-exec) ---
+# --- Paquetes (xdg-terminal-exec, ulauncher) ---
 # Si un paquete falla (p. ej. aún no está para la nueva versión de Fedora) se sigue con el resto.
 faltan=()
 for p in "${PAQUETES[@]}"; do
@@ -331,6 +350,15 @@ poner "$EDIT_ESQUEMA" command "gnome-text-editor --new-window"
 poner "$EDIT_ESQUEMA" binding "<Super>n"
 agregar_atajo "$EDIT_RUTA"
 echo "Super+N: abrir una ventana nueva del Editor de texto."
+
+# --- Super+Espacio: mostrar / ocultar Ulauncher ---
+# Va después de vaciar switch-input-source, que de fábrica usa Super+Espacio.
+command -v ulauncher-toggle >/dev/null || fallo "Super+Espacio no abrirá nada: falta ulauncher-toggle"
+poner "$ULAU_ESQUEMA" name "Ulauncher"
+poner "$ULAU_ESQUEMA" command "ulauncher-toggle"
+poner "$ULAU_ESQUEMA" binding "<Super>space"
+agregar_atajo "$ULAU_RUTA"
+echo "Super+Espacio: mostrar / ocultar Ulauncher."
 
 # --- Resumen ---
 echo

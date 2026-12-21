@@ -50,8 +50,9 @@ con los problemas.
 | Super+Shift+1..9 | Mover la ventana al escritorio 1..9 (si existe) |
 | Super+B | Abrir el navegador |
 | Super+N | Nueva ventana del Editor de texto |
+| Super+Espacio | Mostrar / ocultar Ulauncher |
 
-Super+Espacio ya no cambia la distribución del teclado.
+Super+Espacio ya no cambia la distribución del teclado: ahora abre Ulauncher (se instala si falta).
 
 **Fondos de versiones anteriores** (`fondos.sh`, script aparte)
 

@@ -5,7 +5,7 @@ Script para dejar GNOME (Fedora) a mi gusto. Probado en GNOME Shell 51.1, Fedora
 ```bash
 ./retoques.sh            # aplica todo
 ./retoques.sh --reset    # deja teclado y atajos como de fábrica
-./retoques.sh --reset full  # igual, y además desinstala xdg-terminal-exec (también --reset-full)
+./retoques.sh --reset full  # igual, y además desinstala xdg-terminal-exec y ulauncher (también --reset-full)
 ./retoques.sh --comprobar  # no cambia nada: revisa claves y paquetes
 ```
 
@@ -56,7 +56,8 @@ los cambios conviene hacerlos en el script.
 | Super+Shift+1..9 | Mover la ventana al escritorio 1..9 (`move-to-workspace-N`; Super+Shift+Inicio se mantiene) | — |
 | Super+B | Abrir el navegador por defecto (`media-keys www`) | — |
 | Super+N | Abrir una ventana nueva del Editor de texto (`gnome-text-editor --new-window`) | Enfocar la notificación activa (`focus-active-notification`, se vacía) |
-| Super+Espacio / Super+Shift+Espacio | Nada (`switch-input-source` y `-backward` vacíos) | Cambiar la distribución del teclado |
+| Super+Espacio | Mostrar / ocultar Ulauncher (`ulauncher-toggle`) | Cambiar la distribución del teclado (`switch-input-source`, se vacía) |
+| Super+Shift+Espacio | Nada (`switch-input-source-backward` vacío) | Cambiar la distribución del teclado (hacia atrás) |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
 El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
@@ -79,6 +80,12 @@ de GNOME "Abrir la carpeta personal" (`media-keys home`) porque reutiliza la ven
 Super+N es otro atajo personalizado (`custom-keybindings/retoques-editor/`) con
 `gnome-text-editor --new-window`. Sustituye al que se había hecho a mano (`custom0`), que se borró
 para no tener dos atajos con la misma tecla.
+
+Super+Espacio es otro atajo personalizado (`custom-keybindings/ulauncher-toggle/`) que ejecuta
+`ulauncher-toggle`. El script instala `ulauncher` (está en los repos de Fedora) si falta;
+`--reset full` lo desinstala junto con xdg-terminal-exec. La clave de IBus
+`org.freedesktop.ibus.general.hotkey triggers` también vale `<Super>space`, pero en GNOME no se usa:
+si alguna vez Super+Espacio cambia la distribución en vez de abrir Ulauncher, vaciarla.
 
 Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionando.
 
