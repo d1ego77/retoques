@@ -43,7 +43,9 @@ con los problemas.
 | Super+Tab | Cambiar entre ventanas sueltas (Alt+Tab sigue agrupando por app) |
 | Super+V | Notificaciones |
 | Super+T | Nueva ventana de terminal |
+| Super+E | Nueva ventana de Archivos (Nautilus) |
 | Super+, | Abrir Configuración |
+| Super+F | Maximizar / restaurar ventana |
 
 **Fondos de versiones anteriores** (`fondos.sh`, script aparte)
 

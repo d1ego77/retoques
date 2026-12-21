@@ -50,6 +50,8 @@ los cambios conviene hacerlos en el script.
 | Alt+Tab / Shift+Alt+Tab | Cambiar entre aplicaciones (agrupadas, como de fábrica) | Igual |
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
 | Super+, | Abrir Configuración de GNOME (`control-center`) | — |
+| Super+F | Maximizar o restaurar la ventana (`toggle-maximized`; Alt+F10 se mantiene) | — |
+| Super+E | Abrir una ventana nueva de Archivos en la carpeta personal (`nautilus --new-window`) | — |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
 El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
@@ -63,6 +65,11 @@ El script crea ese archivo (solo si no existe) con `org.gnome.Ptyxis.desktop:new
 el `:new-window` hace falta porque Ptyxis, lanzado sin argumentos, solo trae al frente la
 ventana que ya está abierta. `--reset` lo borra si sigue con ese contenido exacto.
 Comprobar qué se ejecutará: `xdg-terminal-exec --print-cmd`.
+
+Super+E también es un atajo personalizado (`custom-keybindings/retoques-nautilus/`) que ejecuta
+`nautilus --new-window`, para que cada pulsación abra una ventana distinta. No se usa la acción
+de GNOME "Abrir la carpeta personal" (`media-keys home`) porque reutiliza la ventana ya abierta.
+`--reset` lo quita igual que el de Super+T.
 
 Super+Alt+flechas y Super+Shift+flechas (mover a otro monitor) siguen funcionando.
 

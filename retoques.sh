@@ -36,6 +36,7 @@ CLAVES=(
     "org.gnome.desktop.wm.keybindings switch-applications"
     "org.gnome.desktop.wm.keybindings switch-applications-backward"
     "org.gnome.settings-daemon.plugins.media-keys control-center"
+    "org.gnome.desktop.wm.keybindings toggle-maximized"
 )
 
 # Atajo propio Super+T -> terminal por defecto (xdg-terminal-exec)
@@ -44,6 +45,10 @@ TERM_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$TER
 # Terminal preferida para xdg-terminal-exec; ":new-window" para que cada Super+T abra una ventana nueva
 TERM_LISTA=~/.config/xdg-terminals.list
 TERM_ENTRADA="org.gnome.Ptyxis.desktop:new-window"
+
+# Atajo propio Super+E -> ventana nueva de Archivos (Nautilus) en la carpeta personal
+ARCH_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/retoques-nautilus/
+ARCH_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$ARCH_RUTA
 
 # Paquetes que hacen falta
 PAQUETES=(xdg-terminal-exec)   # para Super+T
@@ -60,6 +65,27 @@ poner() {
         || fallo "No se pudo cambiar '$1 $2' (¿clave renombrada o quitada en esta versión de GNOME?)"
 }
 
+# Añadir / quitar una ruta de la lista de atajos personalizados sin tocar las demás
+LISTA_ATAJOS="org.gnome.settings-daemon.plugins.media-keys custom-keybindings"
+agregar_atajo() {
+    local lista
+    lista=$(gsettings get $LISTA_ATAJOS)
+    [[ "$lista" == *"'$1'"* ]] && return
+    if [[ "$lista" == "@as []" || "$lista" == "[]" ]]; then
+        poner $LISTA_ATAJOS "['$1']"
+    else
+        poner $LISTA_ATAJOS "${lista%]}, '$1']"
+    fi
+}
+quitar_atajo() {
+    local lista
+    lista=$(gsettings get $LISTA_ATAJOS)
+    lista=${lista//"'$1', "/}
+    lista=${lista//", '$1'"/}
+    lista=${lista//"'$1'"/}
+    gsettings set $LISTA_ATAJOS "$lista"
+}
+
 comprobar() {
     local problemas=0 clave p
     echo "Versión: $(gnome-shell --version 2>/dev/null)"
@@ -70,7 +96,7 @@ comprobar() {
         echo "  ✗ No existe: $clave"; problemas=$((problemas+1))
     done
     if ! gsettings list-relocatable-schemas | grep -qx org.gnome.settings-daemon.plugins.media-keys.custom-keybinding; then
-        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T no funcionaría"
+        echo "  ✗ No existen los atajos personalizados (custom-keybinding): Super+T y Super+E no funcionarían"
         problemas=$((problemas+1))
     fi
 
@@ -87,6 +113,15 @@ comprobar() {
     echo "Terminal:"
     if instalado ptyxis && ! grep -q '^\[Desktop Action new-window\]' /usr/share/applications/org.gnome.Ptyxis.desktop 2>/dev/null; then
         echo "  ✗ Ptyxis ya no tiene la acción 'new-window': Super+T podría no abrir ventanas nuevas"
+        problemas=$((problemas+1))
+    fi
+
+    echo "Archivos:"
+    if ! command -v nautilus >/dev/null; then
+        echo "  ✗ Nautilus no está instalado: Super+E no abriría nada"
+        problemas=$((problemas+1))
+    elif ! nautilus --help 2>&1 | grep -q -- '--new-window'; then
+        echo "  ✗ Nautilus ya no tiene la opción --new-window: Super+E podría no abrir ventanas nuevas"
         problemas=$((problemas+1))
     fi
 
@@ -109,13 +144,13 @@ case "$1" in
         for clave in "${CLAVES[@]}"; do
             gsettings reset $clave 2>/dev/null
         done
-        # Quitar solo el atajo Super+T de la lista de atajos personalizados
-        lista=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)
-        lista=${lista//"'$TERM_RUTA', "/}
-        lista=${lista//", '$TERM_RUTA'"/}
-        lista=${lista//"'$TERM_RUTA'"/}
-        gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$lista"
-        for k in name command binding; do gsettings reset "$TERM_ESQUEMA" $k; done
+        # Quitar solo los atajos Super+T y Super+E de la lista de atajos personalizados
+        quitar_atajo "$TERM_RUTA"
+        quitar_atajo "$ARCH_RUTA"
+        for k in name command binding; do
+            gsettings reset "$TERM_ESQUEMA" $k
+            gsettings reset "$ARCH_ESQUEMA" $k
+        done
         # Borrar xdg-terminals.list solo si lo creó este script (contenido sin tocar)
         [[ -f $TERM_LISTA && "$(cat "$TERM_LISTA")" == "$TERM_ENTRADA" ]] && rm "$TERM_LISTA"
         echo "Listo: teclado y atajos restaurados a los valores de fábrica."
@@ -190,6 +225,10 @@ echo "Super+Tab: cambiar entre ventanas sueltas; Alt+Tab: entre aplicaciones (ag
 poner org.gnome.settings-daemon.plugins.media-keys control-center "['<Super>comma']"
 echo "Super+,: abrir Configuración."
 
+# --- Super+F maximiza / restaura la ventana (Alt+F10 se mantiene) ---
+poner org.gnome.desktop.wm.keybindings toggle-maximized "['<Super>f', '<Alt>F10']"
+echo "Super+F: maximizar o restaurar la ventana (Alt+F10 sigue funcionando)."
+
 # --- Paquetes (xdg-terminal-exec) ---
 # Si un paquete falla (p. ej. aún no está para la nueva versión de Fedora) se sigue con el resto.
 faltan=()
@@ -211,14 +250,7 @@ instalado xdg-terminal-exec || fallo "Super+T no abrirá nada: falta xdg-termina
 poner "$TERM_ESQUEMA" name "Terminal"
 poner "$TERM_ESQUEMA" command "xdg-terminal-exec"
 poner "$TERM_ESQUEMA" binding "<Super>t"
-lista=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)
-if [[ "$lista" != *"'$TERM_RUTA'"* ]]; then
-    if [[ "$lista" == "@as []" || "$lista" == "[]" ]]; then
-        poner org.gnome.settings-daemon.plugins.media-keys custom-keybindings "['$TERM_RUTA']"
-    else
-        poner org.gnome.settings-daemon.plugins.media-keys custom-keybindings "${lista%]}, '$TERM_RUTA']"
-    fi
-fi
+agregar_atajo "$TERM_RUTA"
 # Ptyxis solo trae al frente su ventana si se lanza sin argumentos: pedir ventana nueva.
 # No se pisa el archivo si ya existe (por si se eligió otra terminal a mano).
 if [[ ! -f $TERM_LISTA ]] && instalado ptyxis; then
@@ -226,6 +258,16 @@ if [[ ! -f $TERM_LISTA ]] && instalado ptyxis; then
     echo "$TERM_ENTRADA" > "$TERM_LISTA"
 fi
 echo "Super+T: abrir una ventana nueva de la terminal por defecto (xdg-terminal-exec)."
+
+# --- Super+E: abrir una ventana nueva de Archivos (Nautilus) ---
+# Atajo propio con --new-window: la acción de GNOME "carpeta personal" (media-keys home)
+# reutiliza la ventana abierta en vez de abrir otra.
+command -v nautilus >/dev/null || fallo "Super+E no abrirá nada: falta Nautilus"
+poner "$ARCH_ESQUEMA" name "Archivos (nueva ventana)"
+poner "$ARCH_ESQUEMA" command "nautilus --new-window"
+poner "$ARCH_ESQUEMA" binding "<Super>e"
+agregar_atajo "$ARCH_RUTA"
+echo "Super+E: abrir una ventana nueva de Archivos en la carpeta personal."
 
 # --- Resumen ---
 echo
