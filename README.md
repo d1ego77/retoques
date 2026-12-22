@@ -36,7 +36,7 @@ con los problemas.
 | Super+K / Super+J | Maximizar / restaurar |
 | Super+M | Minimizar |
 | Super+Shift+M | Minimizar todas las ventanas |
-| Super+Shift+Q | Cerrar ventana |
+| Super+W | Cerrar ventana |
 | Ctrl+Alt+L | Bloquear pantalla |
 | Ctrl+Super+H / L | Ir al escritorio izquierdo / derecho |
 | Super+Shift+H / L | Mover la ventana al escritorio izquierdo / derecho |

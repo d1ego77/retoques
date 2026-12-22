@@ -51,7 +51,7 @@ los cambios conviene hacerlos en el script.
 | Super+Shift+H / L | Mover la ventana al escritorio izquierdo / derecho | — |
 | Super+V | Notificaciones (se quitó Super+M de esta acción) | Super+V y Super+M |
 | Super+O | Calendario de la barra (`toggle-message-tray`, el mismo panel que Super+V) | Bloquear la rotación de pantalla (`rotate-video-lock-static`, se deja solo la tecla física) |
-| Super+Shift+Q | Cerrar ventana (Alt+F4 se mantiene) | Alt+F4 (Super+Q lo usaba Dash to Dock) |
+| Super+W | Cerrar ventana (Alt+F4 se mantiene) | Alt+F4 (Super+Q lo usaba Dash to Dock) |
 | Super+Tab / Shift+Super+Tab | Cambiar entre ventanas sueltas del escritorio actual (sin agrupar por app) | Selector de apps agrupadas |
 | Alt+Tab / Shift+Alt+Tab | Cambiar entre aplicaciones (agrupadas, como de fábrica) | Igual |
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
@@ -67,7 +67,7 @@ los cambios conviene hacerlos en el script.
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
 El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q, que ya no choca con
-cerrar ventana (ahora es Super+Shift+Q).
+cerrar ventana (ahora es Super+W).
 
 Super+T es un atajo personalizado (`custom-keybindings/retoques-terminal/`): sale en
 Configuración → Teclado → Atajos personalizados. `--reset` quita solo ese, no otros que haya.

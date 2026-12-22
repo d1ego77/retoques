@@ -278,9 +278,9 @@ poner org.gnome.desktop.wm.keybindings move-to-workspace-left "['<Super><Shift>P
 poner org.gnome.desktop.wm.keybindings move-to-workspace-right "['<Super><Shift>Page_Down', '<Super><Shift>KP_Next', '<Super><Shift><Alt>Right', '<Control><Shift><Alt>Right', '<Super><Shift>l']"
 echo "Super+Shift+H/L: mover la ventana al escritorio anterior/siguiente."
 
-# --- Super+Shift+Q cierra la ventana (Alt+F4 se mantiene) ---
-poner org.gnome.desktop.wm.keybindings close "['<Shift><Super>q', '<Alt>F4']"
-echo "Super+Shift+Q: cerrar ventana (Alt+F4 sigue funcionando)."
+# --- Super+W cierra la ventana (Alt+F4 se mantiene) ---
+poner org.gnome.desktop.wm.keybindings close "['<Super>w', '<Alt>F4']"
+echo "Super+W: cerrar ventana (Alt+F4 sigue funcionando)."
 
 # --- Super+Tab: ventana a ventana, sin agrupar por aplicación; Alt+Tab: aplicaciones agrupadas ---
 # (Super+Tab solo muestra las del escritorio actual: org.gnome.shell.window-switcher current-workspace-only, true de fábrica)
