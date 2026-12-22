@@ -18,6 +18,7 @@ fi
 CLAVES=(
     "org.gnome.desktop.input-sources xkb-options"
     "org.gnome.shell.keybindings toggle-message-tray"
+    "org.gnome.settings-daemon.plugins.media-keys rotate-video-lock-static"
     "org.gnome.desktop.wm.keybindings minimize"
     "org.gnome.desktop.wm.keybindings show-desktop"
     "org.gnome.settings-daemon.plugins.media-keys screensaver"
@@ -69,6 +70,11 @@ EDIT_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$EDI
 ULAU_RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ulauncher-toggle/
 ULAU_ESQUEMA=org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$ULAU_RUTA
 
+# Alacritty: barra de título oscura (solo si está instalado; el script no lo instala)
+ALAC_CONF=~/.config/alacritty/alacritty.toml
+[[ ! -f $ALAC_CONF && -f ~/.alacritty.toml ]] && ALAC_CONF=~/.alacritty.toml
+ALAC_LINEA='decorations_theme_variant = "Dark"'
+
 # Paquetes que hacen falta
 PAQUETES=(xdg-terminal-exec ulauncher)   # para Super+T y Super+Espacio
 
@@ -103,6 +109,21 @@ quitar_atajo() {
     lista=${lista//", '$1'"/}
     lista=${lista//"'$1'"/}
     gsettings set $LISTA_ATAJOS "$lista"
+}
+
+# Poner ALAC_LINEA en la sección [window], sin tocar el resto del archivo
+alacritty_oscuro() {
+    if [[ ! -f $ALAC_CONF ]]; then
+        mkdir -p "${ALAC_CONF%/*}" && printf '[window]\n%s\n' "$ALAC_LINEA" > "$ALAC_CONF"
+    elif grep -qE '^[[:space:]]*decorations_theme_variant[[:space:]]*=' "$ALAC_CONF"; then
+        sed -i --follow-symlinks -E "s/^[[:space:]]*decorations_theme_variant[[:space:]]*=.*/$ALAC_LINEA/" "$ALAC_CONF"
+    elif grep -qE '^[[:space:]]*\[window\]' "$ALAC_CONF"; then
+        sed -i --follow-symlinks -E "/^[[:space:]]*\[window\]/a $ALAC_LINEA" "$ALAC_CONF"
+    elif grep -qE '^[[:space:]]*window[[:space:]]*[.=]' "$ALAC_CONF"; then
+        return 1   # window escrito en otro formato: añadir [window] rompería el archivo
+    else
+        printf '\n[window]\n%s\n' "$ALAC_LINEA" >> "$ALAC_CONF"
+    fi
 }
 
 comprobar() {
@@ -188,7 +209,9 @@ case "$1" in
         done
         # Borrar xdg-terminals.list solo si lo creó este script (contenido sin tocar)
         [[ -f $TERM_LISTA && "$(cat "$TERM_LISTA")" == "$TERM_ENTRADA" ]] && rm "$TERM_LISTA"
-        echo "Listo: teclado y atajos restaurados a los valores de fábrica."
+        # Alacritty: quitar solo la línea que pone este script
+        [[ -f $ALAC_CONF ]] && sed -i --follow-symlinks "/^$ALAC_LINEA\$/d" "$ALAC_CONF"
+        echo "Listo: teclado, atajos y barra de Alacritty restaurados a los valores de fábrica."
         if (( full )); then
             sobran=()
             for p in "${PAQUETES[@]}"; do
@@ -226,7 +249,10 @@ echo "Bloq Mayús ahora funciona como Ctrl."
 
 # --- Super+H/J/K/L en lugar de Super+flechas ---
 # Primero se mueven los atajos que ocupaban Super+H y Super+L
-poner org.gnome.shell.keybindings toggle-message-tray "['<Super>v']"         # libera Super+M (Super+V sigue abriendo las notificaciones)
+# Calendario y notificaciones son el mismo panel de la barra: Super+O y Super+V. Se libera Super+M,
+# y Super+O se quita del bloqueo de rotación de pantalla (la tecla física de rotación se mantiene).
+poner org.gnome.settings-daemon.plugins.media-keys rotate-video-lock-static "['XF86RotationLockToggle']"
+poner org.gnome.shell.keybindings toggle-message-tray "['<Super>v', '<Super>o']"
 poner org.gnome.desktop.wm.keybindings minimize "['<Super>m']"               # minimizar: Super+H -> Super+M
 poner org.gnome.desktop.wm.keybindings show-desktop "['<Super><Shift>m']"    # minimizar todas (mostrar escritorio); de fábrica sin atajo
 poner org.gnome.settings-daemon.plugins.media-keys screensaver "['<Control><Alt>l']"  # bloquear: Super+L -> Ctrl+Alt+L
@@ -236,23 +262,25 @@ poner org.gnome.mutter.keybindings toggle-tiled-right "['<Super>l']"
 poner org.gnome.desktop.wm.keybindings maximize "['<Super>k']"
 poner org.gnome.desktop.wm.keybindings unmaximize "['<Super>j', '<Alt>F5']"
 echo "Ventanas: Super+H/L mitades, Super+K maximizar, Super+J restaurar."
+echo "Super+O o Super+V: abrir el calendario y las notificaciones de la barra."
+echo "  (si Super+O no responde la primera vez, cierra sesión y vuelve a entrar)"
 echo "Minimizar: Super+M; todas: Super+Shift+M. Bloquear pantalla: Ctrl+Alt+L."
 
-# --- Super+Shift+H/J/K/L igual que Super+Alt+flechas (las flechas se mantienen) ---
-poner org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up', '<Super>KP_Prior', '<Super><Alt>Left', '<Control><Alt>Left', '<Super><Shift>h']"
-poner org.gnome.desktop.wm.keybindings switch-to-workspace-right "['<Super>Page_Down', '<Super>KP_Next', '<Super><Alt>Right', '<Control><Alt>Right', '<Super><Shift>l']"
+# --- Ctrl+Super+H/L y Super+Shift+J/K igual que Super+Alt+flechas (las flechas se mantienen) ---
+poner org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up', '<Super>KP_Prior', '<Super><Alt>Left', '<Control><Alt>Left', '<Control><Super>h']"
+poner org.gnome.desktop.wm.keybindings switch-to-workspace-right "['<Super>Page_Down', '<Super>KP_Next', '<Super><Alt>Right', '<Control><Alt>Right', '<Control><Super>l']"
 poner org.gnome.shell.keybindings shift-overview-up "['<Super><Alt>Up', '<Super><Shift>k']"
 poner org.gnome.shell.keybindings shift-overview-down "['<Super><Alt>Down', '<Super><Shift>j']"
-echo "Super+Shift+H/L: escritorio anterior/siguiente. Super+Shift+K/J: como Super+Alt+arriba/abajo."
+echo "Ctrl+Super+H/L: escritorio anterior/siguiente. Super+Shift+K/J: como Super+Alt+arriba/abajo."
 
-# --- Ctrl+Super+H/L: mover la ventana al escritorio anterior/siguiente ---
-poner org.gnome.desktop.wm.keybindings move-to-workspace-left "['<Super><Shift>Page_Up', '<Super><Shift>KP_Prior', '<Super><Shift><Alt>Left', '<Control><Shift><Alt>Left', '<Control><Super>h']"
-poner org.gnome.desktop.wm.keybindings move-to-workspace-right "['<Super><Shift>Page_Down', '<Super><Shift>KP_Next', '<Super><Shift><Alt>Right', '<Control><Shift><Alt>Right', '<Control><Super>l']"
-echo "Ctrl+Super+H/L: mover la ventana al escritorio anterior/siguiente."
+# --- Super+Shift+H/L: mover la ventana al escritorio anterior/siguiente ---
+poner org.gnome.desktop.wm.keybindings move-to-workspace-left "['<Super><Shift>Page_Up', '<Super><Shift>KP_Prior', '<Super><Shift><Alt>Left', '<Control><Shift><Alt>Left', '<Super><Shift>h']"
+poner org.gnome.desktop.wm.keybindings move-to-workspace-right "['<Super><Shift>Page_Down', '<Super><Shift>KP_Next', '<Super><Shift><Alt>Right', '<Control><Shift><Alt>Right', '<Super><Shift>l']"
+echo "Super+Shift+H/L: mover la ventana al escritorio anterior/siguiente."
 
-# --- Super+Q cierra la ventana (Alt+F4 se mantiene) ---
-poner org.gnome.desktop.wm.keybindings close "['<Super>q', '<Alt>F4']"
-echo "Super+Q: cerrar ventana (Alt+F4 sigue funcionando)."
+# --- Super+Shift+Q cierra la ventana (Alt+F4 se mantiene) ---
+poner org.gnome.desktop.wm.keybindings close "['<Shift><Super>q', '<Alt>F4']"
+echo "Super+Shift+Q: cerrar ventana (Alt+F4 sigue funcionando)."
 
 # --- Super+Tab: ventana a ventana, sin agrupar por aplicación; Alt+Tab: aplicaciones agrupadas ---
 # (Super+Tab solo muestra las del escritorio actual: org.gnome.shell.window-switcher current-workspace-only, true de fábrica)
@@ -359,6 +387,15 @@ poner "$ULAU_ESQUEMA" command "ulauncher-toggle"
 poner "$ULAU_ESQUEMA" binding "<Super>space"
 agregar_atajo "$ULAU_RUTA"
 echo "Super+Espacio: mostrar / ocultar Ulauncher."
+
+# --- Alacritty: barra de título oscura ---
+if command -v alacritty >/dev/null; then
+    if alacritty_oscuro; then
+        echo "Alacritty: barra de título oscura (se ve en las ventanas nuevas)."
+    else
+        fallo "No se pudo poner oscura la barra de Alacritty: añade a mano '$ALAC_LINEA' en [window] de $ALAC_CONF"
+    fi
+fi
 
 # --- Resumen ---
 echo

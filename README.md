@@ -36,12 +36,12 @@ con los problemas.
 | Super+K / Super+J | Maximizar / restaurar |
 | Super+M | Minimizar |
 | Super+Shift+M | Minimizar todas las ventanas |
-| Super+Q | Cerrar ventana |
+| Super+Shift+Q | Cerrar ventana |
 | Ctrl+Alt+L | Bloquear pantalla |
-| Super+Shift+H / L | Ir al escritorio izquierdo / derecho |
-| Ctrl+Super+H / L | Mover la ventana al escritorio izquierdo / derecho |
+| Ctrl+Super+H / L | Ir al escritorio izquierdo / derecho |
+| Super+Shift+H / L | Mover la ventana al escritorio izquierdo / derecho |
 | Super+Tab | Cambiar entre ventanas sueltas (Alt+Tab sigue agrupando por app) |
-| Super+V | Notificaciones |
+| Super+O / Super+V | Calendario y notificaciones de la barra |
 | Super+T | Nueva ventana de terminal |
 | Super+E | Nueva ventana de Archivos (Nautilus) |
 | Super+, | Abrir Configuración |
@@ -53,6 +53,9 @@ con los problemas.
 | Super+Espacio | Mostrar / ocultar Ulauncher |
 
 Super+Espacio ya no cambia la distribución del teclado: ahora abre Ulauncher (se instala si falta).
+
+**Alacritty** (solo si está instalado)
+- Barra de título oscura (`decorations_theme_variant = "Dark"` en `alacritty.toml`).
 
 **Fondos de versiones anteriores** (`fondos.sh`, script aparte)
 

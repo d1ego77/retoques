@@ -31,6 +31,11 @@ los cambios conviene hacerlos en el script.
 ### Teclado
 - Bloq Mayús funciona como Ctrl (`ctrl:nocaps`). Se añade sin borrar otras opciones xkb.
 
+### Alacritty
+- Barra de título oscura: `decorations_theme_variant = "Dark"` en la sección `[window]` de
+  `~/.config/alacritty/alacritty.toml`. Solo si Alacritty está instalado (el script no lo instala);
+  no toca el resto del archivo. `--reset` quita esa línea.
+
 ### Atajos
 
 | Tecla | Acción | Antes (fábrica) |
@@ -41,11 +46,12 @@ los cambios conviene hacerlos en el script.
 | Super+M | Minimizar | Super+H |
 | Super+Shift+M | Minimizar todas las ventanas (`show-desktop`; repetirlo las vuelve a mostrar) | — |
 | Ctrl+Alt+L | Bloquear pantalla | Super+L |
-| Super+Shift+H / L | Ir al escritorio izquierdo / derecho (igual que Super+Alt+←/→) | — |
+| Ctrl+Super+H / L | Ir al escritorio izquierdo / derecho (igual que Super+Alt+←/→) | — |
 | Super+Shift+K / J | Igual que Super+Alt+↑/↓ (desplaza la vista de Actividades) | — |
-| Ctrl+Super+H / L | Mover la ventana al escritorio izquierdo / derecho | — |
+| Super+Shift+H / L | Mover la ventana al escritorio izquierdo / derecho | — |
 | Super+V | Notificaciones (se quitó Super+M de esta acción) | Super+V y Super+M |
-| Super+Q | Cerrar ventana (Alt+F4 se mantiene) | Alt+F4 (Super+Q lo usaba Dash to Dock) |
+| Super+O | Calendario de la barra (`toggle-message-tray`, el mismo panel que Super+V) | Bloquear la rotación de pantalla (`rotate-video-lock-static`, se deja solo la tecla física) |
+| Super+Shift+Q | Cerrar ventana (Alt+F4 se mantiene) | Alt+F4 (Super+Q lo usaba Dash to Dock) |
 | Super+Tab / Shift+Super+Tab | Cambiar entre ventanas sueltas del escritorio actual (sin agrupar por app) | Selector de apps agrupadas |
 | Alt+Tab / Shift+Alt+Tab | Cambiar entre aplicaciones (agrupadas, como de fábrica) | Igual |
 | Super+T | Abrir una ventana nueva de la terminal por defecto (`xdg-terminal-exec`, ahora Ptyxis) | — |
@@ -60,8 +66,8 @@ los cambios conviene hacerlos en el script.
 | Super+Shift+Espacio | Nada (`switch-input-source-backward` vacío) | Cambiar la distribución del teclado (hacia atrás) |
 
 Super+flechas ya NO hacen nada (se cambiaron por hjkl, a propósito).
-El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q y puede chocar con
-cerrar ventana (se arregla vaciando su clave `shortcut`).
+El script ya no configura Dash to Dock: si se activa, por defecto usa Super+Q, que ya no choca con
+cerrar ventana (ahora es Super+Shift+Q).
 
 Super+T es un atajo personalizado (`custom-keybindings/retoques-terminal/`): sale en
 Configuración → Teclado → Atajos personalizados. `--reset` quita solo ese, no otros que haya.
@@ -168,7 +174,7 @@ Script aparte (no lo llama `retoques.sh`).
 
 ## Decisiones tomadas
 - **Super+Escape no se usa**: GNOME lo usa para recuperar los atajos cuando una app los bloquea (VM, escritorio remoto).
-- **Bloquear pantalla en Ctrl+Alt+L** y no en Super+Shift+L, porque Super+Shift+L cambia de escritorio.
+- **Bloquear pantalla en Ctrl+Alt+L** y no en Super+Shift+L, porque Super+Shift+L mueve la ventana de escritorio.
 - **No instalar Forge ni Pop Shell** (mosaico automático): usan Super+H/J/K/L y chocarían.
 - **Blur my Shell**: al principio se decidió no añadirlo; se añadió el 11-dic-2026 y se quitó el 12-dic-2026.
   El script ya no la instala, ni la activa, ni la desactiva con `--reset`. Si quedó instalada:
