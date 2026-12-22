@@ -138,6 +138,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nue
 | `fondos-kde.sh` | Instala los fondos de KDE Plasma (y con `full`, los de KDE 4) y los hace visibles en GNOME |
 | `fondos-mate.sh` | Instala los fondos de MATE y los hace visibles en GNOME |
 | `snapshots.sh` | Snapshot de `/` con snapper antes y después de cada `dnf` (y Btrfs Assistant para restaurar) |
+| [`aplicaciones.md`](aplicaciones.md) | Lista de mis aplicaciones, para recordar qué reinstalar |
 | `retoques-notas.md` | Notas, decisiones y cómo ampliarlo |
 | `fedora-thinkpad-original/` | Logos ThinkPad originales (`retoques.sh` ya no los usa) |
 | `fedora-thinkpad-logos/` | Logos ThinkPad azules (`retoques.sh` ya no los usa) |
