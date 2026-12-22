@@ -172,6 +172,15 @@ Script aparte (no lo llama `retoques.sh`).
   `sudo snapper -c root undochange PRE..POST`. Si no arranca: kernel anterior en GRUB o USB live
   (`/boot` es ext4 aparte y no entra en los snapshots).
 
+## restaurar-gnome.sh: todo en uno para reinstalar (22-dic-2026)
+
+- Los datos van dentro del script: `atajos` y `preferencias` (formato `dconf dump`),
+  `alacritty_toml`, `alacritty_colores` y `tmux_conf`. Son una foto del 22-dic-2026: si cambio algo
+  en el equipo, hay que actualizarlo ahí (`--comprobar` dice qué es distinto).
+- `snapshots` es `snapshots.sh` más `TIMELINE_CREATE=no` (sin snapshots cada hora).
+- No incluye los fondos ni nada de DMS/niri: no hacen falta tras reinstalar.
+- `--limpio` borra `/org/gnome/` de dconf antes de aplicar. Siempre se guarda antes `dconf.ini`.
+
 ## Decisiones tomadas
 - **Super+Escape no se usa**: GNOME lo usa para recuperar los atajos cuando una app los bloquea (VM, escritorio remoto).
 - **Bloquear pantalla en Ctrl+Alt+L** y no en Super+Shift+L, porque Super+Shift+L mueve la ventana de escritorio.

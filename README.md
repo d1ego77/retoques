@@ -106,6 +106,23 @@ conviene volver a ejecutarlo.
 - Ver la lista: `sudo snapper -c root list`. Restaurar: Btrfs Assistant → Snapper → Restore.
 - `/home` no tiene snapshots.
 
+## Restaurar GNOME tras reinstalar (`restaurar-gnome.sh`)
+
+Un solo archivo, sin depender de los demás: instala lo que falte (Alacritty, tmux, wl-clipboard,
+extensiones) y aplica mis atajos actuales, la configuración de Alacritty y tmux y las preferencias
+de GNOME. Incluye también lo de `snapshots.sh`.
+
+```bash
+./restaurar-gnome.sh snapshots    # primero: snapshots con cada dnf
+./restaurar-gnome.sh              # aplica todo
+./restaurar-gnome.sh --limpio     # igual, pero antes devuelve GNOME a fábrica
+./restaurar-gnome.sh --comprobar  # no cambia nada: dice qué falta o es distinto
+./restaurar-gnome.sh --reset      # atajos y Bloq Mayús como de fábrica
+```
+
+**Sin `sudo`.** Antes de cambiar nada guarda una copia en `~/restaurar-gnome-copias/`.
+A diferencia de `retoques.sh`, Super+T abre Alacritty y no configura Ulauncher.
+
 ## Más detalles
 
 [`retoques-notas.md`](retoques-notas.md) tiene la tabla de atajos completa (con lo que hacía
@@ -116,6 +133,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nue
 | Archivo | Qué es |
 |---|---|
 | `retoques.sh` | El script |
+| `restaurar-gnome.sh` | Todo en uno para después de reinstalar: atajos, Alacritty, tmux, preferencias y snapshots |
 | `fondos.sh` | Instala o quita los fondos oficiales (y con `full`, los extras) de versiones anteriores de Fedora |
 | `fondos-kde.sh` | Instala los fondos de KDE Plasma (y con `full`, los de KDE 4) y los hace visibles en GNOME |
 | `fondos-mate.sh` | Instala los fondos de MATE y los hace visibles en GNOME |
