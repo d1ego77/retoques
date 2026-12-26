@@ -106,6 +106,19 @@ conviene volver a ejecutarlo.
 - Ver la lista: `sudo snapper -c root list`. Restaurar: Btrfs Assistant → Snapper → Restore.
 - `/home` no tiene snapshots.
 
+## Solo los atajos (`gnome-shortcuts-restore.sh`)
+
+Restaura únicamente los atajos de teclado y Bloq Mayús como Ctrl. No instala nada, no pide `sudo`
+y no depende de `dnf`, así que sirve también fuera de Fedora (usado en CachyOS con GNOME Shell 51.2).
+
+```bash
+./gnome-shortcuts-restore.sh              # aplica los atajos
+./gnome-shortcuts-restore.sh --comprobar  # no cambia nada: dice qué falta o es distinto
+./gnome-shortcuts-restore.sh --reset      # devuelve estos atajos a los de fábrica
+```
+
+Super+T abre Ptyxis (o la terminal de GNOME que haya) y no configura Super+Espacio (Ulauncher).
+
 ## Restaurar GNOME tras reinstalar (`restaurar-gnome.sh`)
 
 Un solo archivo, sin depender de los demás: instala lo que falte (Alacritty, tmux, wl-clipboard,
@@ -134,6 +147,7 @@ cada tecla antes), las decisiones tomadas y por qué, y cómo añadir atajos nue
 |---|---|
 | `retoques.sh` | El script |
 | `restaurar-gnome.sh` | Todo en uno para después de reinstalar: atajos, Alacritty, tmux, preferencias y snapshots |
+| `gnome-shortcuts-restore.sh` | Solo los atajos de GNOME, sin instalar nada; sirve en cualquier distribución |
 | `fondos.sh` | Instala o quita los fondos oficiales (y con `full`, los extras) de versiones anteriores de Fedora |
 | `fondos-kde.sh` | Instala los fondos de KDE Plasma (y con `full`, los de KDE 4) y los hace visibles en GNOME |
 | `fondos-mate.sh` | Instala los fondos de MATE y los hace visibles en GNOME |
