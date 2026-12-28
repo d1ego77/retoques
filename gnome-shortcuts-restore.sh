@@ -1,10 +1,10 @@
 #!/bin/bash
-# gnome-shortcuts-restore.sh: restaura solo mis atajos de teclado de GNOME.
+# gnome-shortcuts-restore.sh: restaura mis atajos de teclado de GNOME y muestra "Cerrar sesión" en el menú de apagado.
 # No instala nada, no pide sudo y no toca otras preferencias. Sirve en cualquier distribución.
 #
-#   ./gnome-shortcuts-restore.sh              aplica los atajos (y Bloq Mayús como Ctrl)
+#   ./gnome-shortcuts-restore.sh              aplica los atajos (y Bloq Mayús como Ctrl) y muestra "Cerrar sesión"
 #   ./gnome-shortcuts-restore.sh --comprobar  no cambia nada: dice qué falta o es distinto
-#   ./gnome-shortcuts-restore.sh --reset      devuelve estos atajos a los de fábrica
+#   ./gnome-shortcuts-restore.sh --reset      devuelve todo esto a los valores de fábrica
 
 if (( EUID == 0 )); then
     echo "No lo ejecutes con sudo: cambiaría la configuración de root, no la tuya."
@@ -16,6 +16,7 @@ SHELL_KB=org.gnome.shell.keybindings
 MUTTER=org.gnome.mutter.keybindings
 MEDIA=org.gnome.settings-daemon.plugins.media-keys
 ENTRADA=org.gnome.desktop.input-sources
+GSHELL=org.gnome.shell
 RUTA=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings
 
 # "esquema clave valor". Primero, los que dejan libres teclas que usan los demás.
@@ -128,6 +129,8 @@ aplicar() {
         agregar "$MEDIA" custom-keybindings "$RUTA/$id/"
     done
     agregar "$ENTRADA" xkb-options ctrl:nocaps
+    # GNOME oculta "Cerrar sesión" si solo hay un usuario y un tipo de sesión
+    [[ $(leer "$GSHELL" always-show-log-out) == true ]] || poner "$GSHELL" always-show-log-out true
     terminar "Atajos aplicados. Si alguno no responde, cierra sesión y vuelve a entrar."
 }
 
@@ -147,6 +150,7 @@ comprobar() {
            && $(leer "$e" command) == "'$cmd'" ]] || distinto "$tecla ($nombre): falta o es distinto"
     done
     [[ $(leer "$ENTRADA" xkb-options) == *"'ctrl:nocaps'"* ]] || distinto "Bloq Mayús no funciona como Ctrl"
+    [[ $(leer "$GSHELL" always-show-log-out) == true ]] || distinto "\"Cerrar sesión\" no está activado en el menú de apagado"
     (( mal )) && { echo "$mal diferencia(s)."; exit 1; }
     echo "Todos los atajos están como en el script."
 }
@@ -163,6 +167,7 @@ restablecer() {
         for k in name command binding; do gsettings reset "$MEDIA.custom-keybinding:$RUTA/$id/" $k; done
     done
     quitar "$ENTRADA" xkb-options ctrl:nocaps
+    gsettings reset "$GSHELL" always-show-log-out 2>/dev/null || fallo "No se pudo restablecer '$GSHELL always-show-log-out'"
     terminar "Atajos de fábrica. Tus otros atajos personalizados no se han tocado."
 }
 
