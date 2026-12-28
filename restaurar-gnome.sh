@@ -48,7 +48,7 @@ command='alacritty'
 name='Terminal'
 
 [org/gnome/desktop/wm/keybindings]
-close=['<Super>w', '<Alt>F4']
+close=['<Shift><Super>q', '<Alt>F4']
 maximize=['<Super>k']
 minimize=['<Super>m']
 move-to-monitor-down=['<Super><Shift>Down']

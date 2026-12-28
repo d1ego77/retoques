@@ -34,7 +34,7 @@ ATAJOS=(
     "$WM maximize ['<Super>k']"
     "$WM unmaximize ['<Super>j', '<Alt>F5']"
     "$WM toggle-maximized ['<Super>f', '<Alt>F10']"
-    "$WM close ['<Super>w', '<Alt>F4']"
+    "$WM close ['<Shift><Super>q', '<Alt>F4']"
     "$WM show-desktop ['<Super><Shift>m']"
     "$WM switch-windows ['<Super>Tab']"
     "$WM switch-windows-backward ['<Shift><Super>Tab']"
